@@ -195,3 +195,41 @@ export const walletScans = pgTable(
   },
   (t) => [primaryKey({ columns: [t.walletId, t.chain] })],
 );
+
+// ------------------------------------------------------------------ trades
+
+/** Every trade submitted through the app, for status tracking and cost basis. */
+export const trades = pgTable(
+  'trades',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    side: text('side').notNull(), // 'buy' | 'sell'
+    underlying: text('underlying').notNull(),
+    tokenId: integer('token_id')
+      .notNull()
+      .references(() => tokens.id),
+    fromChain: text('from_chain').notNull(),
+    toChain: text('to_chain').notNull(),
+    fromAddress: text('from_address').notNull(),
+    toAddress: text('to_address').notNull(),
+    fromToken: text('from_token').notNull(),
+    toToken: text('to_token').notNull(),
+    fromAmount: text('from_amount').notNull(),
+    toAmountEst: text('to_amount_est').notNull(),
+    /** Shares bought or sold (estimated at quote time). */
+    shares: doublePrecision('shares').notNull(),
+    /** USD paid (buy) or received (sell), estimated at quote time. */
+    usd: doublePrecision('usd').notNull(),
+    feesUsd: doublePrecision('fees_usd'),
+    tool: text('tool'),
+    txHash: text('tx_hash'),
+    status: text('status').notNull().default('pending'), // pending | done | failed
+    statusDetail: jsonb('status_detail'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('trades_profile_idx').on(t.profileId, t.createdAt)],
+);

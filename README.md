@@ -15,6 +15,7 @@ lib/registry       token registry: discovery, verification, persistence
 lib/prices         on-chain quotes + NYSE/Nasdaq reference prices, premium calc
 lib/auth           wallet-signature sign-in (EVM incl. ERC-1271/6492, Solana ed25519), sessions, profiles
 lib/market         stock detail (wrappers, premiums, lowest price), search, Nasdaq/NYSE price history
+lib/trade          router + execution: funds, LI.FI quotes, ranking, trade records
 lib/portfolio      balance scanning (Multicall3 on EVM, token accounts on Solana) and unified positions
 lib/server         server-only helpers for API routes
 worker/            background loops: registry sync, price ticks, wallet rescans -> Postgres + Redis
@@ -88,3 +89,13 @@ A verified address belongs to exactly one profile. The session is an httpOnly HS
 - Header search (`/` to focus) over ticker and company name.
 
 Issuer colors are fixed per issuer (`lib/display.ts`) and validated for colorblind safety and contrast.
+
+## Trading
+
+Non-custodial: the server builds and ranks routes; the user's wallet signs.
+
+- **Funds:** stablecoins (USDC, USDG, USDT, from LI.FI's token list) and native gas in every connected wallet on every chain.
+- **Buy routes:** the 5 most liquid wrappers × up to 2 funding sources (same-chain balance, largest balance anywhere). Each is quoted through LI.FI, which covers same-chain swaps (Jupiter, DEXes) and cross-chain moves (bridges, CCTP) to all 12 chains.
+- **Ranking:** all-in price per share = (spend + gas + non-included fees) / shares, with shares from the token's live multiplier. Routes that need funds or gas the wallet doesn't have are marked not feasible with the reason. Leaving shares on a chain where the wallet has no gas to sell later costs a 0.2% ranking penalty and shows a warning.
+- **Sell:** one holding in one connected wallet → the chain's main stablecoin.
+- **Execution (client):** EVM: switch chain, approve if allowance is short, send. Solana: sign-and-send the prepared transaction. Quotes older than 40s are refreshed before signing. The trade is recorded (`trades` table) and polled via LI.FI status until done, then balances are rescanned.

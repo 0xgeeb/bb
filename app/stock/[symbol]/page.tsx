@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { use, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { StockDetail, Wrapper } from '@/lib/market/stocks';
-import { ApiError, api } from '@/lib/api';
+import { ApiError, api, shortAddress } from '@/lib/api';
 import { chainName, issuerColor } from '@/lib/display';
 import { fmtPct, fmtShares, fmtUsd, fmtUsdSigned } from '@/lib/format';
 import { useProfile } from '@/lib/useProfile';
 import { usePortfolio } from '@/lib/usePortfolio';
 import { PriceChart } from '@/components/PriceChart';
 import { Notice } from '@/components/ui';
+import { TradePanel, type SellableHolding } from '@/components/TradePanel';
 
 const MARKET_STATE: Record<string, string> = {
   regular: 'Market open',
@@ -71,6 +72,8 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
 
       <PriceChart symbol={stock.symbol} />
 
+      <Trade symbol={stock.symbol} />
+
       <YourPosition symbol={stock.symbol} />
 
       <WrapperTable stock={stock} />
@@ -116,6 +119,20 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
       </section>
     </div>
   );
+}
+
+function Trade({ symbol }: { symbol: string }) {
+  const { data: profile } = useProfile();
+  const { data } = usePortfolio(!!profile);
+  const pos = data?.positions.find((p) => p.symbol === symbol);
+  const verified = new Map((profile?.wallets ?? []).filter((w) => w.verified).map((w) => [w.id, w]));
+  const sellable: SellableHolding[] = (pos?.holdings ?? [])
+    .filter((h) => verified.has(h.walletId))
+    .map((h) => {
+      const w = verified.get(h.walletId)!;
+      return { walletId: h.walletId, tokenId: h.tokenId, symbol: h.symbol, chain: h.chain, shares: h.shares, walletLabel: w.label || shortAddress(w.address) };
+    });
+  return <TradePanel symbol={symbol} signedIn={!!profile} sellable={sellable} />;
 }
 
 function YourPosition({ symbol }: { symbol: string }) {
