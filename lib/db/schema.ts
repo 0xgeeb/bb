@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -159,3 +160,38 @@ export const authChallenges = pgTable('auth_challenges', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   usedAt: timestamp('used_at', { withTimezone: true }),
 });
+
+// ------------------------------------------------------------------ balances
+
+/** Latest non-zero balance of a registry token in a wallet. Replaced per (wallet, chain) on each scan. */
+export const walletBalances = pgTable(
+  'wallet_balances',
+  {
+    walletId: integer('wallet_id')
+      .notNull()
+      .references(() => wallets.id, { onDelete: 'cascade' }),
+    tokenId: integer('token_id')
+      .notNull()
+      .references(() => tokens.id, { onDelete: 'cascade' }),
+    /** Raw integer balance as a decimal string. */
+    raw: text('raw').notNull(),
+    /** Share-equivalent at scan time (multiplier applied). */
+    shares: doublePrecision('shares').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.walletId, t.tokenId] })],
+);
+
+/** When each wallet was last scanned on each chain, and whether it failed. */
+export const walletScans = pgTable(
+  'wallet_scans',
+  {
+    walletId: integer('wallet_id')
+      .notNull()
+      .references(() => wallets.id, { onDelete: 'cascade' }),
+    chain: text('chain').notNull(),
+    scannedAt: timestamp('scanned_at', { withTimezone: true }).notNull().defaultNow(),
+    error: text('error'),
+  },
+  (t) => [primaryKey({ columns: [t.walletId, t.chain] })],
+);

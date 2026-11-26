@@ -14,8 +14,9 @@ lib/db             Drizzle schema + migrations (Postgres)
 lib/registry       token registry: discovery, verification, persistence
 lib/prices         on-chain quotes + NYSE/Nasdaq reference prices, premium calc
 lib/auth           wallet-signature sign-in (EVM incl. ERC-1271/6492, Solana ed25519), sessions, profiles
+lib/portfolio      balance scanning (Multicall3 on EVM, token accounts on Solana) and unified positions
 lib/server         server-only helpers for API routes
-worker/            background loops: registry sync, price ticks -> Postgres + Redis
+worker/            background loops: registry sync, price ticks, wallet rescans -> Postgres + Redis
 ```
 
 ## Running
@@ -67,3 +68,12 @@ Wallet connect only. A profile is a set of wallets:
 - **Watched** addresses are pasted and read-only.
 
 A verified address belongs to exactly one profile. The session is an httpOnly HS256 JWT cookie (`SESSION_SECRET`).
+
+## Portfolio
+
+`GET /api/portfolio` returns one position per stock, merged across every wallet, issuer and chain on the profile.
+
+- **Scanning:** EVM wallets are read with Multicall3 (`balanceOf` for every registry token, ~800 calls per request) on all 11 EVM chains. Solana wallets via `getTokenAccountsByOwner` on both token programs. Balances are stored per (wallet, chain); a chain that fails keeps its last balances and is reported in `scanErrors`.
+- **Shares:** computed at scan time. EVM `ui_multiplier` tokens read `uiMultiplier()` live; Solana uses the RPC's `uiAmount`, which already applies the active Scaled-UI multiplier.
+- **Freshness:** stale-while-revalidate. Wallets never scanned are scanned before answering; balances older than 60s are served immediately and rescanned in the background (`refreshing: true`). `?refresh=1` forces a scan. The worker rescans wallets older than 5 minutes.
+- **Value:** each holding at its on-chain price per share, falling back to the Nasdaq/NYSE price. Day change uses the reference price move. Premium is share-weighted across your wrappers.

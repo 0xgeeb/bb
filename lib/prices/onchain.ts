@@ -17,10 +17,10 @@ export interface OnchainQuote {
 interface JupPrice {
   usdPrice: number;
   liquidity?: number;
-  scaledUiConfig?: { multiplier: number; usdPricePrescaled?: number };
+  scaledUiConfig?: { multiplier: number; newMultiplier?: number; newMultiplierEffectiveAt?: string; usdPricePrescaled?: number };
 }
 
-/** Jupiter's usdPrice is per UI unit, which for Scaled-UI mints is already per share. */
+/** Solana quotes from Jupiter. For Scaled-UI mints, prices are normalized to per share. */
 export async function solanaQuotes(tokens: ActiveToken[]): Promise<OnchainQuote[]> {
   const out: OnchainQuote[] = [];
   await throttled(
@@ -35,11 +35,13 @@ export async function solanaQuotes(tokens: ActiveToken[]): Promise<OnchainQuote[
       for (const t of batch) {
         const p = res[t.address];
         if (!p) continue;
-        const multiplier = p.scaledUiConfig?.multiplier ?? null;
+        const multiplier = activeMultiplier(p.scaledUiConfig);
+        const prescaled = p.scaledUiConfig?.usdPricePrescaled;
         out.push({
           tokenId: t.id,
-          pricePerToken: p.scaledUiConfig?.usdPricePrescaled ?? p.usdPrice,
-          pricePerShare: p.usdPrice,
+          pricePerToken: prescaled ?? p.usdPrice,
+          // Per share = per raw token ÷ active multiplier (Jupiter's own usdPrice can lag a multiplier change).
+          pricePerShare: prescaled && multiplier ? prescaled / multiplier : p.usdPrice,
           multiplier,
           liquidityUsd: p.liquidity ?? null,
           volume24hUsd: null,
@@ -50,6 +52,13 @@ export async function solanaQuotes(tokens: ActiveToken[]): Promise<OnchainQuote[
     { concurrency: 2, gapMs: 500 },
   );
   return out;
+}
+
+/** Jupiter keeps reporting the old multiplier for a while after a scheduled change activates. */
+export function activeMultiplier(c: JupPrice['scaledUiConfig']): number | null {
+  if (!c) return null;
+  if (c.newMultiplier && c.newMultiplierEffectiveAt && Date.parse(c.newMultiplierEffectiveAt) <= Date.now()) return c.newMultiplier;
+  return c.multiplier;
 }
 
 // ------------------------------------------------------------------ EVM via DexScreener

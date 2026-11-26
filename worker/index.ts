@@ -2,16 +2,19 @@
  * Background worker:
  *  - registry sync every 6h (and on boot if the registry is empty)
  *  - full price tick every 30m, hot price tick every 30s
+ *  - rescan wallet balances older than 5m, so portfolios load from fresh data
  */
 import { Redis } from 'ioredis';
 import { count } from 'drizzle-orm';
 import { createDb, tokens } from '@/lib/db';
 import { collectRegistry, persistRegistry, recordRun } from '@/lib/registry';
 import { PriceService } from '@/lib/prices';
+import { scanStaleWallets } from '@/lib/portfolio';
 
 const REGISTRY_EVERY_MS = 6 * 60 * 60_000;
 const FULL_PRICE_EVERY_MS = 30 * 60_000;
 const HOT_PRICE_EVERY_MS = 30_000;
+const WALLET_SCAN_EVERY_MS = 5 * 60_000;
 
 const db = createDb();
 const redis = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 2 }) : null;
@@ -57,6 +60,10 @@ await prices.init();
 every('registry', REGISTRY_EVERY_MS, syncRegistry);
 await every('prices:full', FULL_PRICE_EVERY_MS, () => prices.tick({ full: true }))();
 every('prices:hot', HOT_PRICE_EVERY_MS, () => prices.tick());
+every('wallets', WALLET_SCAN_EVERY_MS, async () => {
+  const r = await scanStaleWallets(db, WALLET_SCAN_EVERY_MS);
+  return { wallets: r.wallets, holdings: r.holdings, errors: r.errors.length };
+});
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
   process.on(sig, async () => {

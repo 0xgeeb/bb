@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useAppKit } from '@reown/appkit/react';
 import { useWalletAuth } from '@/lib/useWalletAuth';
 import { Button, Notice } from '@/components/ui';
+import { PortfolioView } from '@/components/PortfolioView';
 
 const ISSUERS = ['xStocks', 'Ondo Global Markets', 'Robinhood Stock Tokens', 'Binance bStocks'];
 
@@ -11,21 +11,7 @@ export default function Home() {
   const { profile, connected, prove, pending, error, clearError } = useWalletAuth();
   const { open } = useAppKit();
 
-  if (profile) {
-    const watched = profile.wallets.filter((w) => !w.verified).length;
-    return (
-      <section className="space-y-6">
-        <h1 className="font-serif text-5xl tracking-tight">Portfolio</h1>
-        <p className="max-w-prose text-muted">
-          Tracking {profile.wallets.length - watched} connected {profile.wallets.length - watched === 1 ? 'wallet' : 'wallets'}
-          {watched ? ` and ${watched} watched ${watched === 1 ? 'address' : 'addresses'}` : ''}. Positions from every chain will be combined here by stock.
-        </p>
-        <Link href="/wallets" className="inline-block text-sm text-cobalt hover:underline">
-          Manage wallets
-        </Link>
-      </section>
-    );
-  }
+  if (profile) return <PortfolioView walletCount={profile.wallets.length} />;
 
   return (
     <section className="space-y-10">
