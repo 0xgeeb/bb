@@ -1,0 +1,59 @@
+im brainstorming a website. im imaging a robinhood like UI but for onchain tokenized stocks. right now you would need to use a bunch of different websites to research, buy, and look at your portfolio of onchain stocks. thinking it would be useful for all chain's tokenized stocks on one UI and it looks like one brokerage and the wallets and chains are abstracted away but still able to be seen
+
+The core problem is real, and the market has fragmented a lot this year. The same stock now exists onchain in several forms: NVIDIA alone trades as NVDAx (xStocks), NVDAon (Ondo Global Markets), a Dinari dShare, and NVDAB (a Binance bStock), and each lives on different chains. xStocks are on Solana and Ethereum among others, bStocks are BEP-20 tokens on BNB Chain, Dinari deploys across several chains, and Robinhood's Stock Tokens live on Robinhood Chain. Someone holding three versions of NVDA on three chains has no single place that shows "you own $4,200 of NVIDIA." 
+degate
+
+Your best idea: one ticker, many wrappers
+
+The main view should show NVDA as one position. Tap into it and you see the breakdown: 60% xStocks on Solana, 40% Ondo on Ethereum. When you buy, the app picks the issuer and chain with the best price and liquidity, the way a smart order router works at a brokerage. The chain stays visible, like the "venue" line on a trade confirmation, without the user having to manage it.
+
+The wrappers aren't interchangeable, though, and the UI shouldn't pretend they are. Ondo's tokens aren't shares, and holders have no right to receive the underlying assets. They give economic exposure, including dividends less tax withholding. xStocks don't give direct shareholder ownership or voting rights just because the token is backed by a share. A small "what you actually own" badge per issuer (backing, dividend handling, redemption rights, issuer jurisdiction) would set you apart and build trust. 
+coinstats
+mexc
+
+Who's already close
+
+Aggregators/routers: LI.FI supports tokenized stocks from Ondo, xStocks, Backpack, and Robinhood, and Jumper (built on LI.FI) routes users to liquidity across multiple networks from one interface. These look like DeFi swap UIs, not brokerages. They could also be your execution backend instead of you building routing yourself. 
+li
+edgex
+Enso's RWA app: a single execution layer for 500+ tokenized assets, integrated with xStocks and Ondo. This is the closest to your idea, so look at it carefully. 
+gncrypto
+Leap: opened an iOS beta on November 5, 2026, with stocks, ETFs, metals, currencies and crypto in one onchain trading interface, backed by Solana Labs. It's consumer-polished but appears focused on Solana. 
+coinstats
+Robinhood itself: Robinhood Chain became the largest platform for tokenized-stock holders less than four weeks after its July 1 launch, but it only covers its own chain. 
+coin360
+
+The gap you'd fill is cross-issuer and cross-chain with a brokerage-grade UX. Nobody seems to have all three yet.
+
+Hard problems to think about early
+
+Who can buy what. Each issuer has its own geographic and KYC rules. As of September 2026, only Dinari serves eligible US investors. Your router needs to know which wrappers a given user is allowed to hold, and that decides whether you're a pure non-custodial frontend or something closer to a regulated broker. This is the biggest strategic decision, and it's worth talking to a securities lawyer before building. 
+eco
+Wallet abstraction. Embedded smart wallets (Privy, Dynamic, Turnkey-style) per chain, behind one login, with gas paid in USDC. An "advanced" toggle reveals addresses, lets users connect existing wallets, and shows explorer links. That's the "abstracted but still visible" part you described.
+Price truth. Show the real NYSE/Nasdaq price next to the onchain execution price, and flag the premium or discount, especially on nights and weekends when liquidity is thin.
+Importing existing holdings. For crypto-native users, "paste your wallets → see your whole stock portfolio" could be the hook before they ever trade with you.
+
+A possible MVP order: read-only portfolio aggregation across wallets and issuers, then unified ticker pages with issuer comparison, then buying through an existing router like LI.FI, then embedded wallets for new users.
+
+I can mock up the main screens next (portfolio, a unified NVDA page with the issuer breakdown, and the buy flow) so you can see how the abstraction would feel.
+
+is there a site like this now ?
+
+Not exactly, from what I can find. Several products each cover part of your idea, but none combines all issuers, all chains, a unified position per stock, and a brokerage-style UI.
+
+Closest overall: Enso RWA App. It offers access to more than 500 tokenized assets through integrations with xStocks, Ondo Finance and Anchorage Digital's Porto. But it covers two stock issuers, not all of them. It doesn't appear to include Robinhood's Stock Tokens, Dinari or Binance bStocks, and it doesn't merge versions of the same stock into one position. 
+Cointelegraph
+
+Closest on look and feel: Leap. It's polished and consumer-friendly, and puts stocks, ETFs, metals and crypto in one app. But it's Solana-centric and was still in iOS beta as of November 5.
+
+Trading routers: Jumper / LI.FI. These route across chains and issuers, but they look like DeFi swap tools, not a brokerage, and they don't track a portfolio.
+
+Research and screening: altFINS. It lets traders screen, chart, set alerts, and import a ready-made watchlist of tokenized equities from xStocks and Ondo. You can't trade there and it doesn't show your portfolio. 
+altfins
+
+Portfolio trackers (AssetDash and similar) show wallet balances, but the problem is well known. As one TrustSwap post put it, your tracker thinks you own Apple when you might own four different Apples on three chains, and it can't tell them apart. That article is basically describing the problem you want to solve. 
+trustswap
+
+Single-chain or single-issuer apps like Robinhood, Kraken and Bitget work well, but only for their own tokens.
+
+So the gap is still open: one ticker that merges every issuer and chain, and research, buying and portfolio in one Robinhood-style app. Enso and Leap are the two to watch, since either could grow into this. Your differentiation would be covering every issuer, including Robinhood Chain, and the unified-position view.
