@@ -1,0 +1,143 @@
+import { getAddress, parseAbi } from 'viem';
+import { CHAINS, chunk, dexscreenerLimit, fetchJson, parseWadMultiplier, throttled, tokenPriceToSharePrice, type ChainKey } from '@/lib/core';
+import { evmClient, type ActiveToken } from '@/lib/registry';
+
+export interface OnchainQuote {
+  tokenId: number;
+  pricePerToken: number | null;
+  pricePerShare: number | null;
+  multiplier: number | null;
+  liquidityUsd: number | null;
+  volume24hUsd: number | null;
+  source: string;
+}
+
+// ------------------------------------------------------------------ Solana via Jupiter
+
+interface JupPrice {
+  usdPrice: number;
+  liquidity?: number;
+  scaledUiConfig?: { multiplier: number; usdPricePrescaled?: number };
+}
+
+/** Jupiter's usdPrice is per UI unit, which for Scaled-UI mints is already per share. */
+export async function solanaQuotes(tokens: ActiveToken[]): Promise<OnchainQuote[]> {
+  const out: OnchainQuote[] = [];
+  await throttled(
+    chunk(tokens, 50),
+    async (batch) => {
+      let res: Record<string, JupPrice | null>;
+      try {
+        res = await fetchJson(`https://lite-api.jup.ag/price/v3?ids=${batch.map((t) => t.address).join(',')}`);
+      } catch {
+        return;
+      }
+      for (const t of batch) {
+        const p = res[t.address];
+        if (!p) continue;
+        const multiplier = p.scaledUiConfig?.multiplier ?? null;
+        out.push({
+          tokenId: t.id,
+          pricePerToken: p.scaledUiConfig?.usdPricePrescaled ?? p.usdPrice,
+          pricePerShare: p.usdPrice,
+          multiplier,
+          liquidityUsd: p.liquidity ?? null,
+          volume24hUsd: null,
+          source: 'jupiter',
+        });
+      }
+    },
+    { concurrency: 2, gapMs: 500 },
+  );
+  return out;
+}
+
+// ------------------------------------------------------------------ EVM via DexScreener
+
+interface DexTokenPair {
+  baseToken: { address: string };
+  priceUsd?: string;
+  liquidity?: { usd?: number };
+  volume?: { h24?: number };
+}
+
+const uiMultiplierAbi = parseAbi(['function uiMultiplier() view returns (uint256)']);
+
+export async function evmMultipliers(chain: ChainKey, tokens: ActiveToken[]): Promise<Map<number, number>> {
+  const wanted = tokens.filter((t) => t.shareModel === 'ui_multiplier');
+  const out = new Map<number, number>();
+  if (!wanted.length) return out;
+  const client = evmClient(chain);
+  for (const batch of chunk(wanted, 100)) {
+    const res = await Promise.allSettled(
+      batch.map((t) => client.readContract({ address: getAddress(t.address), abi: uiMultiplierAbi, functionName: 'uiMultiplier' })),
+    );
+    res.forEach((r, i) => {
+      if (r.status === 'fulfilled') out.set(batch[i]!.id, parseWadMultiplier(r.value));
+    });
+  }
+  return out;
+}
+
+export async function evmQuotes(chain: ChainKey, tokens: ActiveToken[]): Promise<OnchainQuote[]> {
+  const slug = CHAINS[chain].dexscreener;
+  const byAddr = new Map(tokens.map((t) => [t.address.toLowerCase(), t]));
+  const pairs = new Map<string, DexTokenPair[]>();
+
+  const [, multipliers] = await Promise.all([
+    throttled(
+      chunk(tokens, 30),
+      async (batch) => {
+        try {
+          const res = await dexscreenerLimit(() =>
+            fetchJson<DexTokenPair[]>(`https://api.dexscreener.com/tokens/v1/${slug}/${batch.map((t) => t.address).join(',')}`),
+          );
+          for (const p of res) {
+            const a = p.baseToken.address.toLowerCase();
+            if (!byAddr.has(a)) continue;
+            pairs.set(a, [...(pairs.get(a) ?? []), p]);
+          }
+        } catch {
+          /* tolerate a failed batch; quotes just go stale */
+        }
+      },
+      { concurrency: 4 },
+    ),
+    evmMultipliers(chain, tokens).catch(() => new Map<number, number>()),
+  ]);
+
+  const out: OnchainQuote[] = [];
+  for (const [addr, ps] of pairs) {
+    const t = byAddr.get(addr)!;
+    const priced = ps.filter((p) => p.priceUsd && Number(p.priceUsd) > 0);
+    if (!priced.length) continue;
+    // Price from the deepest pool; liquidity and volume summed across pools.
+    const best = priced.reduce((a, b) => ((b.liquidity?.usd ?? 0) > (a.liquidity?.usd ?? 0) ? b : a));
+    const pricePerToken = Number(best.priceUsd);
+    const multiplier = multipliers.get(t.id) ?? null;
+    out.push({
+      tokenId: t.id,
+      pricePerToken,
+      pricePerShare: tokenPriceToSharePrice(pricePerToken, t.shareModel, multiplier),
+      multiplier,
+      liquidityUsd: sum(ps.map((p) => p.liquidity?.usd)),
+      volume24hUsd: sum(ps.map((p) => p.volume?.h24)),
+      source: 'dexscreener',
+    });
+  }
+  return out;
+}
+
+function sum(xs: (number | undefined)[]): number | null {
+  const v = xs.filter((x): x is number => typeof x === 'number');
+  return v.length ? v.reduce((a, b) => a + b, 0) : null;
+}
+
+export async function onchainQuotes(tokens: ActiveToken[]): Promise<OnchainQuote[]> {
+  const byChain = new Map<ChainKey, ActiveToken[]>();
+  for (const t of tokens) byChain.set(t.chain, [...(byChain.get(t.chain) ?? []), t]);
+  const results = await Promise.all(
+    [...byChain].map(([chain, ts]) => (chain === 'solana' ? solanaQuotes(ts) : evmQuotes(chain, ts)).catch(() => [] as OnchainQuote[])),
+  );
+  return results.flat();
+}

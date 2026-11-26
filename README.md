@@ -4,27 +4,35 @@ One brokerage-style app for every onchain tokenized stock. See `CLAUDE.md` for p
 
 ## Layout
 
+One Next.js project. Server-side modules live under `lib/` and are shared by the app and the worker.
+
 ```
-packages/core      chains, issuers (+ "what you own" badges), share math, http utils
-packages/db        Drizzle schema + migrations (Postgres)
-packages/registry  token registry: discovery, verification, persistence
-packages/prices    on-chain quotes + NYSE/Nasdaq reference prices, premium calc
-packages/auth      wallet-signature sign-in (EVM incl. ERC-1271/6492, Solana ed25519), sessions, profiles
-apps/worker        background loops: registry sync, price ticks → Postgres + Redis
-apps/web           Next.js app: Reown AppKit wallet connect (EVM + Solana), multi-wallet profiles
+app/               pages and API routes
+components/        UI components
+lib/core           chains, issuers (+ "what you own" badges), share math, http utils
+lib/db             Drizzle schema + migrations (Postgres)
+lib/registry       token registry: discovery, verification, persistence
+lib/prices         on-chain quotes + NYSE/Nasdaq reference prices, premium calc
+lib/auth           wallet-signature sign-in (EVM incl. ERC-1271/6492, Solana ed25519), sessions, profiles
+lib/server         server-only helpers for API routes
+worker/            background loops: registry sync, price ticks -> Postgres + Redis
 ```
 
 ## Running
 
 ```sh
-cp .env.example .env          # optionally set dedicated RPCs (Helius for Solana enables full Ondo enumeration)
-docker compose up -d          # Postgres :5433, Redis :6380
 npm install
-npm run db:migrate
+npm run dev                   # starts Docker services, applies migrations, runs web (:3000) + worker
+```
+
+`.env` at the repo root holds `DATABASE_URL`, `REDIS_URL`, `NEXT_PUBLIC_REOWN_PROJECT_ID`, `SESSION_SECRET`, `HELIUS_API_KEY` and optional per-chain `*_RPC_URL` overrides.
+
+Other scripts:
+
+```sh
 npm run registry:sync         # or: -- --tickers NVDA,TSLA --dry
 npm run prices -- NVDA TSLA   # one tick + premium table
-npm run worker                # long-running loops
-npm -w @bb/web run dev        # web app on :3000
+npm run dev:web               # web only, no worker
 npm test && npm run typecheck
 ```
 
