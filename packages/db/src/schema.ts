@@ -1,0 +1,117 @@
+import { sql } from 'drizzle-orm';
+import {
+  bigserial,
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+
+/** One row per real-world stock/ETF (NVDA, SPY, ...). */
+export const underlyings = pgTable('underlyings', {
+  symbol: text('symbol').primaryKey(),
+  name: text('name'),
+  isin: text('isin'),
+  exchange: text('exchange'),
+  logo: text('logo'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One row per wrapper deployment: (issuer, chain, address). */
+export const tokens = pgTable(
+  'tokens',
+  {
+    id: serial('id').primaryKey(),
+    underlying: text('underlying')
+      .notNull()
+      .references(() => underlyings.symbol),
+    issuer: text('issuer').notNull(),
+    chain: text('chain').notNull(),
+    address: text('address').notNull(),
+    symbol: text('symbol').notNull(),
+    name: text('name').notNull(),
+    decimals: integer('decimals').notNull(),
+    shareModel: text('share_model').notNull(),
+    trust: text('trust').notNull(),
+    source: text('source').notNull(),
+    fingerprint: text('fingerprint'),
+    active: boolean('active').notNull().default(true),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('tokens_chain_address_uq').on(t.chain, t.address),
+    index('tokens_underlying_idx').on(t.underlying),
+  ],
+);
+
+/** Latest-known on-chain quote per token (overwritten each price tick). */
+export const tokenQuotes = pgTable('token_quotes', {
+  tokenId: integer('token_id')
+    .primaryKey()
+    .references(() => tokens.id, { onDelete: 'cascade' }),
+  pricePerToken: doublePrecision('price_per_token'),
+  pricePerShare: doublePrecision('price_per_share'),
+  multiplier: doublePrecision('multiplier'),
+  liquidityUsd: doublePrecision('liquidity_usd'),
+  volume24hUsd: doublePrecision('volume_24h_usd'),
+  source: text('source').notNull(),
+  quotedAt: timestamp('quoted_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Time series of on-chain share prices, sampled for charts and premium history. */
+export const tokenPriceHistory = pgTable(
+  'token_price_history',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    tokenId: integer('token_id')
+      .notNull()
+      .references(() => tokens.id, { onDelete: 'cascade' }),
+    pricePerShare: doublePrecision('price_per_share').notNull(),
+    liquidityUsd: doublePrecision('liquidity_usd'),
+    ts: timestamp('ts', { withTimezone: true }).notNull().default(sql`now()`),
+  },
+  (t) => [index('tph_token_ts_idx').on(t.tokenId, t.ts)],
+);
+
+/** Reference (NYSE/Nasdaq) prices per underlying. */
+export const referencePrices = pgTable('reference_prices', {
+  symbol: text('symbol')
+    .primaryKey()
+    .references(() => underlyings.symbol),
+  /** Latest print including pre/post-market. */
+  price: doublePrecision('price').notNull(),
+  /** Last regular-session price. */
+  regularPrice: doublePrecision('regular_price'),
+  previousClose: doublePrecision('previous_close'),
+  marketState: text('market_state'),
+  source: text('source').notNull(),
+  marketTime: timestamp('market_time', { withTimezone: true }),
+  quotedAt: timestamp('quoted_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const referencePriceHistory = pgTable(
+  'reference_price_history',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    symbol: text('symbol').notNull(),
+    price: doublePrecision('price').notNull(),
+    ts: timestamp('ts', { withTimezone: true }).notNull().default(sql`now()`),
+  },
+  (t) => [index('rph_symbol_ts_idx').on(t.symbol, t.ts)],
+);
+
+/** Audit log of registry sync runs. */
+export const registryRuns = pgTable('registry_runs', {
+  id: serial('id').primaryKey(),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }),
+  stats: jsonb('stats'),
+  errors: jsonb('errors'),
+});

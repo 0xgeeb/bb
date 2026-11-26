@@ -1,0 +1,24 @@
+{
+  "name": "bb",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "db:generate": "npm -w @bb/db run generate",
+    "db:migrate": "npm -w @bb/db run migrate",
+    "registry:sync": "tsx --env-file=.env packages/registry/src/cli.ts",
+    "worker": "tsx --env-file=.env apps/worker/src/index.ts",
+    "prices": "tsx --env-file=.env packages/prices/src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
