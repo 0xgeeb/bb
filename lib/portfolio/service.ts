@@ -2,6 +2,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import type { ChainKey, IssuerKey } from '@/lib/core';
 import { referencePrices, tokenQuotes, tokens, underlyings, walletBalances, wallets, walletScans, type Db } from '@/lib/db';
 import { buildPortfolio, type HoldingRow, type Portfolio } from './positions';
+import { profileBasis } from './basis';
 import { profileWallets, scanWallets, type ScanReport, type ScanWallet } from './scan';
 
 export interface PortfolioResult extends Portfolio {
@@ -54,10 +55,21 @@ export async function getPortfolio(db: Db, profileId: string, opts: { maxAgeMs?:
     scanProfile(db, profileId).catch((e) => console.error('background scan failed', e));
   }
 
-  const rows = await loadHoldingRows(db, walletIds);
+  const [rows, basis] = await Promise.all([loadHoldingRows(db, walletIds), profileBasis(db, profileId)]);
+  const portfolio = buildPortfolio(rows);
+  for (const p of portfolio.positions) {
+    const b = basis.get(p.symbol);
+    if (!b || b.shares <= 0 || p.shares <= 0) continue;
+    // Shares bought elsewhere have no known cost; only the tracked part gets a return.
+    const tracked = Math.min(b.shares, p.shares);
+    const avgCost = b.cost / b.shares;
+    const marketPerShare = p.value / p.shares;
+    const totalReturn = tracked * (marketPerShare - avgCost);
+    p.basis = { shares: tracked, avgCost, totalReturn, totalReturnPct: avgCost > 0 ? marketPerShare / avgCost - 1 : 0 };
+  }
   const okTimes = scans.filter((s) => !s.error).map((s) => s.scannedAt.getTime());
   return {
-    ...buildPortfolio(rows),
+    ...portfolio,
     scannedAt: okTimes.length ? new Date(Math.min(...okTimes)).toISOString() : null,
     refreshing,
     scanErrors: scans.filter((s) => s.error).map((s) => ({ walletId: s.walletId, chain: s.chain, error: s.error! })),
@@ -77,7 +89,7 @@ export async function scanStaleWallets(db: Db, maxAgeMs: number): Promise<ScanRe
   return { wallets: due.length, ...report };
 }
 
-async function loadHoldingRows(db: Db, walletIds: number[]): Promise<HoldingRow[]> {
+export async function loadHoldingRows(db: Db, walletIds: number[]): Promise<HoldingRow[]> {
   const rows = await db
     .select({
       walletId: walletBalances.walletId,

@@ -12,6 +12,9 @@ import { usePortfolio } from '@/lib/usePortfolio';
 import { PriceChart } from '@/components/PriceChart';
 import { Notice } from '@/components/ui';
 import { TradePanel, type SellableHolding } from '@/components/TradePanel';
+import { CorporateActions } from '@/components/CorporateActions';
+import { AlertsBox } from '@/components/AlertsBox';
+import { useAdvanced } from '@/lib/useAdvanced';
 
 const MARKET_STATE: Record<string, string> = {
   regular: 'Market open',
@@ -78,6 +81,12 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
 
       <WrapperTable stock={stock} />
 
+      <CorporateActions symbol={stock.symbol} />
+
+      <SignedIn>
+        <AlertsBox symbol={stock.symbol} price={ref?.price ?? null} />
+      </SignedIn>
+
       <section className="space-y-4">
         <h2 className="text-xl font-medium">What each token gives you</h2>
         <p className="max-w-prose text-sm text-muted">None of these tokens are the share itself. They differ in what backs them, how dividends reach you, and what you can redeem.</p>
@@ -119,6 +128,11 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
       </section>
     </div>
   );
+}
+
+function SignedIn({ children }: { children: React.ReactNode }) {
+  const { data: profile } = useProfile();
+  return profile ? <>{children}</> : null;
 }
 
 function Trade({ symbol }: { symbol: string }) {
@@ -249,6 +263,7 @@ function WrapperTable({ stock }: { stock: StockDetail }) {
 }
 
 function WrapperRow({ w, best }: { w: Wrapper; best: boolean }) {
+  const [advanced] = useAdvanced();
   return (
     <tr className="border-t border-line align-top">
       <td className="px-4 py-3">
@@ -262,6 +277,7 @@ function WrapperRow({ w, best }: { w: Wrapper; best: boolean }) {
             <span className="block text-xs text-muted">
               {w.issuerName}. {TRUST[w.trust]}
             </span>
+            {advanced && <span className="block break-all font-mono text-[11px] text-muted">{w.address}</span>}
           </span>
         </span>
       </td>

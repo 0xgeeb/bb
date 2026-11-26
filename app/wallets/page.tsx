@@ -7,6 +7,7 @@ import { api, detectKind, explorerUrl, shortAddress, type Wallet, type WalletKin
 import { useRefreshProfile } from '@/lib/useProfile';
 import { useWalletAuth } from '@/lib/useWalletAuth';
 import { Button, ChainTag, Notice } from '@/components/ui';
+import { useAdvanced } from '@/lib/useAdvanced';
 
 export default function WalletsPage() {
   const router = useRouter();
@@ -90,7 +91,23 @@ export default function WalletsPage() {
           <WalletList wallets={watched} canRemove onRename={(w, l) => run(() => api(`/api/wallets/${w.id}`, { method: 'PATCH', body: { label: l } }))} onRemove={(w) => run(() => api(`/api/wallets/${w.id}`, { method: 'DELETE' }))} />
         )}
       </section>
+      <AdvancedToggle />
     </div>
+  );
+}
+
+function AdvancedToggle() {
+  const [on, setOn] = useAdvanced();
+  return (
+    <section className="space-y-2 border-t border-line pt-8">
+      <label className="flex cursor-pointer items-start gap-3">
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="mt-1 size-4 accent-cobalt" />
+        <span>
+          <span className="font-medium">Show contract details</span>
+          <span className="block text-sm text-muted">Adds token contract addresses to your portfolio and stock pages, for checking them on an explorer.</span>
+        </span>
+      </label>
+    </section>
   );
 }
 

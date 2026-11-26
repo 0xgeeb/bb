@@ -84,7 +84,8 @@ A verified address belongs to exactly one profile. The session is an httpOnly HS
 
 - `/` signed out: pitch, connect wallet, most-traded stocks. Signed in: portfolio (total, day change, one row per stock with a wrapper-mix bar; expand for per-wrapper detail).
 - `/stock/[symbol]`: Nasdaq/NYSE price and chart (1D–1Y, hover crosshair, table view), your position, every on-chain token with price per share, premium, liquidity and the lowest-priced liquid one, plus plain-language "what each token gives you".
-- `/wallets`: connected and watched wallets.
+- `/wallets`: connected and watched wallets, plus the "Show contract details" (advanced) toggle.
+- `/activity`: trade history with live status, and price alerts.
 - `/how-it-works`: how tokens are verified and counted.
 - Header search (`/` to focus) over ticker and company name.
 
@@ -99,3 +100,11 @@ Non-custodial: the server builds and ranks routes; the user's wallet signs.
 - **Ranking:** all-in price per share = (spend + gas + non-included fees) / shares, with shares from the token's live multiplier. Routes that need funds or gas the wallet doesn't have are marked not feasible with the reason. Leaving shares on a chain where the wallet has no gas to sell later costs a 0.2% ranking penalty and shows a warning.
 - **Sell:** one holding in one connected wallet → the chain's main stablecoin.
 - **Execution (client):** EVM: switch chain, approve if allowance is short, send. Solana: sign-and-send the prepared transaction. Quotes older than 40s are refreshed before signing. The trade is recorded (`trades` table) and polled via LI.FI status until done, then balances are rescanned.
+
+## Polish features
+
+- **Cost basis and return:** average cost from completed bb trades (`trades`), applied only to the shares bought through bb.
+- **Portfolio chart:** the worker snapshots every profile's value every 15 minutes (`portfolio_snapshots`).
+- **Dividends and splits:** from xStocks' published multiplier history, shown per stock with the trailing-year reinvested yield.
+- **Price alerts:** on the Nasdaq/NYSE price; checked after every price tick; in-app bell + activity page.
+- **Advanced mode:** per-browser toggle that adds token contract addresses (with explorer links) to portfolio and stock pages.

@@ -6,6 +6,7 @@ import { useAppKit } from '@reown/appkit/react';
 import { useWalletAuth } from '@/lib/useWalletAuth';
 import { Button } from './ui';
 import { StockSearch } from './StockSearch';
+import { AlertsBell } from './AlertsBell';
 
 export function Header() {
   const pathname = usePathname();
@@ -15,6 +16,7 @@ export function Header() {
 
   const nav = [
     { href: '/', label: 'Portfolio' },
+    { href: '/activity', label: 'Activity' },
     { href: '/wallets', label: 'Wallets' },
   ];
 
@@ -26,7 +28,7 @@ export function Header() {
             bb
           </Link>
           {signedIn && (
-            <nav className="flex gap-4 text-sm sm:gap-5">
+            <nav className="flex gap-3 text-sm sm:gap-5">
               {nav.map((n) => (
                 <Link key={n.href} href={n.href} aria-current={pathname === n.href ? 'page' : undefined} className={pathname === n.href ? 'text-ink' : 'text-muted hover:text-ink'}>
                   {n.label}
@@ -43,6 +45,7 @@ export function Header() {
         <div className="flex items-center gap-3">
           {signedIn ? (
             <>
+              <AlertsBell />
               <button onClick={() => open({ view: 'Account' })} className="hidden text-sm text-muted hover:text-ink sm:inline">
                 {profile.wallets.length} {profile.wallets.length === 1 ? 'wallet' : 'wallets'}
               </button>

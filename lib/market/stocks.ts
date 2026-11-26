@@ -44,9 +44,8 @@ export interface StockDetail {
 /** Minimum pool liquidity for a wrapper to count as buyable at its quoted price. */
 export const MIN_LIQUIDITY_USD = 10_000;
 
-export function tokenExplorerUrl(chain: ChainKey, address: string): string {
-  return chain === 'solana' ? `https://solscan.io/token/${address}` : `${CHAINS[chain].explorer}/token/${address}`;
-}
+export { tokenExplorerUrl } from './explorer';
+import { tokenExplorerUrl } from './explorer';
 
 export async function getStock(db: Db, rawSymbol: string): Promise<StockDetail | null> {
   const symbol = rawSymbol.toUpperCase();

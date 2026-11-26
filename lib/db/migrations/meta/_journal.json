@@ -29,6 +29,13 @@
       "when": 1795713439431,
       "tag": "0003_trades",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795713755575,
+      "tag": "0004_history_alerts",
+      "breakpoints": true
     }
   ]
 }

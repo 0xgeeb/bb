@@ -233,3 +233,40 @@ export const trades = pgTable(
   },
   (t) => [index('trades_profile_idx').on(t.profileId, t.createdAt)],
 );
+
+// ------------------------------------------------------------------ history & alerts
+
+/** Periodic portfolio value per profile, for the portfolio chart. */
+export const portfolioSnapshots = pgTable(
+  'portfolio_snapshots',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    value: doublePrecision('value').notNull(),
+    ts: timestamp('ts', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('psnap_profile_ts_idx').on(t.profileId, t.ts)],
+);
+
+/** Price alerts on the Nasdaq/NYSE price. Triggered once, then kept for the inbox. */
+export const alerts = pgTable(
+  'alerts',
+  {
+    id: serial('id').primaryKey(),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    symbol: text('symbol')
+      .notNull()
+      .references(() => underlyings.symbol),
+    direction: text('direction').notNull(), // 'above' | 'below'
+    price: doublePrecision('price').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    triggeredAt: timestamp('triggered_at', { withTimezone: true }),
+    triggeredPrice: doublePrecision('triggered_price'),
+    seenAt: timestamp('seen_at', { withTimezone: true }),
+  },
+  (t) => [index('alerts_profile_idx').on(t.profileId), index('alerts_open_idx').on(t.symbol).where(sql`${t.triggeredAt} is null`)],
+);

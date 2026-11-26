@@ -7,6 +7,9 @@ import { chainName, issuerColor } from '@/lib/display';
 import { fmtAgo, fmtPct, fmtShares, fmtUsd, fmtUsdSigned } from '@/lib/format';
 import { usePortfolio } from '@/lib/usePortfolio';
 import { Button, Notice } from './ui';
+import { PortfolioChart } from './PortfolioChart';
+import { useAdvanced } from '@/lib/useAdvanced';
+import { tokenExplorerUrl } from '@/lib/market/explorer';
 
 export function PortfolioView({ walletCount }: { walletCount: number }) {
   const { data, isPending, error, refresh, forcing } = usePortfolio(true);
@@ -44,6 +47,8 @@ export function PortfolioView({ walletCount }: { walletCount: number }) {
         </div>
       </section>
 
+      <PortfolioChart />
+
       {data.scanErrors.length > 0 && (
         <Notice tone="info">
           Couldn’t read {[...new Set(data.scanErrors.map((e) => chainName(e.chain)))].join(', ')} just now. Those balances are from the last successful read.
@@ -79,6 +84,7 @@ export function PortfolioView({ walletCount }: { walletCount: number }) {
 
 function PositionRow({ p }: { p: Position }) {
   const [open, setOpen] = useState(false);
+  const [advanced] = useAdvanced();
   const up = (p.dayChangePct ?? 0) >= 0;
   const wrappers = new Set(p.holdings.map((h) => `${h.issuer}:${h.chain}`)).size;
 
@@ -117,6 +123,15 @@ function PositionRow({ p }: { p: Position }) {
               <span className="text-muted">Your avg premium </span>
               {fmtPct(p.premium)}
             </span>
+            {p.basis && (
+              <span>
+                <span className="text-muted">Avg cost </span>
+                {fmtUsd(p.basis.avgCost)}
+                <span className={`ml-2 ${p.basis.totalReturn >= 0 ? 'text-gain' : 'text-loss'}`}>
+                  {fmtUsdSigned(p.basis.totalReturn)} ({fmtPct(p.basis.totalReturnPct)})
+                </span>
+              </span>
+            )}
             <Link href={`/stock/${p.symbol}`} className="ml-auto text-cobalt hover:underline">
               {p.symbol} details
             </Link>
@@ -144,6 +159,11 @@ function PositionRow({ p }: { p: Position }) {
                           {h.issuerName}
                           <span className="sm:hidden"> on {chainName(h.chain)}</span>
                         </span>
+                        {advanced && (
+                          <a href={tokenExplorerUrl(h.chain, h.address)} target="_blank" rel="noreferrer" className="block break-all font-mono text-[11px] text-muted hover:text-cobalt">
+                            {h.address}
+                          </a>
+                        )}
                       </span>
                     </span>
                   </td>
@@ -157,6 +177,9 @@ function PositionRow({ p }: { p: Position }) {
             </tbody>
           </table>
           {p.partiallyPriced && <p className="mt-3 text-xs text-muted">Some holdings have no price yet and are counted as $0.</p>}
+          {p.basis && p.basis.shares < p.shares - 1e-9 && (
+            <p className="mt-3 text-xs text-muted">Cost and return cover the {fmtShares(p.basis.shares)} shares bought through bb. The rest came from outside bb.</p>
+          )}
         </div>
       )}
     </li>

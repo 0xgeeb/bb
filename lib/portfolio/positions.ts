@@ -59,6 +59,8 @@ export interface Position {
   holdings: PositionHolding[];
   /** True if some holding had no price at all. */
   partiallyPriced: boolean;
+  /** Cost basis for shares bought through bb (null if none). */
+  basis: { shares: number; avgCost: number; totalReturn: number; totalReturnPct: number } | null;
 }
 
 export interface Portfolio {
@@ -130,6 +132,7 @@ export function buildPortfolio(rows: HoldingRow[]): Portfolio {
       premium: premShares ? premWeighted / premShares : null,
       holdings,
       partiallyPriced,
+      basis: null,
     });
   }
   positions.sort((a, b) => b.value - a.value || a.symbol.localeCompare(b.symbol));
