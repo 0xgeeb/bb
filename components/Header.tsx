@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAppKit } from '@reown/appkit/react';
 import { useWalletAuth } from '@/lib/useWalletAuth';
 import { Button } from './ui';
+import { StockSearch } from './StockSearch';
 
 export function Header() {
   const pathname = usePathname();
@@ -35,6 +36,10 @@ export function Header() {
           )}
         </div>
 
+        <div className="hidden flex-1 justify-center md:flex">
+          <StockSearch />
+        </div>
+
         <div className="flex items-center gap-3">
           {signedIn ? (
             <>
@@ -53,6 +58,9 @@ export function Header() {
             <Button onClick={() => open({ view: 'Connect' })}>Connect wallet</Button>
           )}
         </div>
+      </div>
+      <div className="border-t border-line px-5 py-2 md:hidden">
+        <StockSearch />
       </div>
     </header>
   );

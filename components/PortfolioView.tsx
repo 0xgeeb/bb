@@ -99,7 +99,7 @@ function PositionRow({ p }: { p: Position }) {
           <div className={`text-sm ${p.dayChangePct == null ? 'text-muted' : up ? 'text-gain' : 'text-loss'}`}>{fmtPct(p.dayChangePct)}</div>
         </div>
         {/* Wrapper mix: one segment per holding, sized by share count. */}
-        <div className="col-span-2 flex h-1.5 gap-px overflow-hidden rounded-full bg-line" aria-hidden>
+        <div className="col-span-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
           {p.holdings.map((h) => (
             <span key={`${h.walletId}-${h.tokenId}`} style={{ width: `${h.weight * 100}%`, background: issuerColor(h.issuer) }} />
           ))}
@@ -108,7 +108,7 @@ function PositionRow({ p }: { p: Position }) {
 
       {open && (
         <div className="mb-5 rounded-[3px] bg-surface p-4 ring-1 ring-line">
-          <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <div className="mb-3 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
             <span>
               <span className="text-muted">Nasdaq/NYSE </span>
               {p.price != null ? fmtUsd(p.price) : '—'}
@@ -117,6 +117,9 @@ function PositionRow({ p }: { p: Position }) {
               <span className="text-muted">Your avg premium </span>
               {fmtPct(p.premium)}
             </span>
+            <Link href={`/stock/${p.symbol}`} className="ml-auto text-cobalt hover:underline">
+              {p.symbol} details
+            </Link>
           </div>
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted">

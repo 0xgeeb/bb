@@ -4,6 +4,7 @@ import { useAppKit } from '@reown/appkit/react';
 import { useWalletAuth } from '@/lib/useWalletAuth';
 import { Button, Notice } from '@/components/ui';
 import { PortfolioView } from '@/components/PortfolioView';
+import { TopStocks } from '@/components/TopStocks';
 
 const ISSUERS = ['xStocks', 'Ondo Global Markets', 'Robinhood Stock Tokens', 'Binance bStocks'];
 
@@ -37,14 +38,9 @@ export default function Home() {
         <span className="text-sm text-muted">Signing in costs nothing and sends no transaction.</span>
       </div>
 
-      <div className="border-t border-line pt-6">
-        <p className="mb-3 text-sm text-muted">Reads tokens from</p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          {ISSUERS.map((i) => (
-            <li key={i}>{i}</li>
-          ))}
-        </ul>
-      </div>
+      <p className="text-sm text-muted">Reads tokens from {ISSUERS.slice(0, -1).join(', ')} and {ISSUERS[ISSUERS.length - 1]}.</p>
+
+      <TopStocks />
     </section>
   );
 }
