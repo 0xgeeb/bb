@@ -48,7 +48,13 @@ export const CHAINS: Record<ChainKey, Chain> = {
 
 export function rpcUrl(chain: ChainKey): string {
   const c = CHAINS[chain];
-  return process.env[c.rpcEnv] || c.defaultRpc;
+  const explicit = process.env[c.rpcEnv];
+  if (explicit) return explicit;
+  if (chain === 'solana') {
+    const helius = process.env.HELIUS_API_KEY;
+    if (helius && helius !== 'REPLACE_ME') return `https://mainnet.helius-rpc.com/?api-key=${helius}`;
+  }
+  return c.defaultRpc;
 }
 
 export function isChainKey(x: string): x is ChainKey {

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigserial,
+  uuid,
   boolean,
   doublePrecision,
   index,
@@ -114,4 +115,47 @@ export const registryRuns = pgTable('registry_runs', {
   finishedAt: timestamp('finished_at', { withTimezone: true }),
   stats: jsonb('stats'),
   errors: jsonb('errors'),
+});
+
+// ------------------------------------------------------------------ profiles & wallets
+
+/** A user. Identified only by the wallets linked to it. */
+export const profiles = pgTable('profiles', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Wallets on a profile. `verified` wallets were proven by signature and can
+ * sign in; unverified ones are watch-only (pasted addresses).
+ * A verified address belongs to exactly one profile.
+ */
+export const wallets = pgTable(
+  'wallets',
+  {
+    id: serial('id').primaryKey(),
+    profileId: uuid('profile_id')
+      .notNull()
+      .references(() => profiles.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(), // 'evm' | 'solana'
+    address: text('address').notNull(),
+    verified: boolean('verified').notNull().default(false),
+    label: text('label'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('wallets_profile_addr_uq').on(t.profileId, t.kind, t.address),
+    uniqueIndex('wallets_verified_addr_uq').on(t.kind, t.address).where(sql`${t.verified}`),
+    index('wallets_addr_idx').on(t.kind, t.address),
+  ],
+);
+
+/** One-time sign-in challenges. */
+export const authChallenges = pgTable('auth_challenges', {
+  nonce: text('nonce').primaryKey(),
+  kind: text('kind').notNull(),
+  address: text('address').notNull(),
+  message: text('message').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
 });

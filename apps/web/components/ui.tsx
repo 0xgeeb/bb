@@ -1,0 +1,37 @@
+import type { ButtonHTMLAttributes } from 'react';
+import type { WalletKind } from '@/lib/api';
+
+type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
+
+const variants: Record<Variant, string> = {
+  primary: 'bg-cobalt text-white hover:bg-cobalt-dark disabled:bg-cobalt/50',
+  secondary: 'bg-surface text-ink ring-1 ring-line hover:ring-ink/30 disabled:text-muted',
+  quiet: 'text-muted hover:text-ink disabled:opacity-50',
+  danger: 'text-loss hover:underline disabled:opacity-50',
+};
+
+export function Button({ variant = 'primary', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  const pad = variant === 'quiet' || variant === 'danger' ? 'px-1 py-1' : 'px-4 py-2.5';
+  return <button className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[3px] text-sm font-medium transition-colors ${pad} ${variants[variant]} ${className}`} {...props} />;
+}
+
+export function ChainTag({ kind }: { kind: WalletKind }) {
+  return (
+    <span className="inline-flex h-6 min-w-16 items-center justify-center rounded-[3px] bg-paper px-2 text-xs text-muted ring-1 ring-line">
+      {kind === 'evm' ? 'EVM' : 'Solana'}
+    </span>
+  );
+}
+
+export function Notice({ tone = 'error', children, onDismiss }: { tone?: 'error' | 'info'; children: React.ReactNode; onDismiss?: () => void }) {
+  return (
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex items-start justify-between gap-4 rounded-[3px] px-4 py-3 text-sm ${tone === 'error' ? 'bg-loss/8 text-loss' : 'bg-cobalt/8 text-cobalt-dark'}`}>
+      <span>{children}</span>
+      {onDismiss && (
+        <button onClick={onDismiss} className="shrink-0 text-current/70 hover:text-current" aria-label="Dismiss">
+          ✕
+        </button>
+      )}
+    </div>
+  );
+}

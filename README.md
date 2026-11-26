@@ -9,7 +9,9 @@ packages/core      chains, issuers (+ "what you own" badges), share math, http u
 packages/db        Drizzle schema + migrations (Postgres)
 packages/registry  token registry: discovery, verification, persistence
 packages/prices    on-chain quotes + NYSE/Nasdaq reference prices, premium calc
+packages/auth      wallet-signature sign-in (EVM incl. ERC-1271/6492, Solana ed25519), sessions, profiles
 apps/worker        background loops: registry sync, price ticks → Postgres + Redis
+apps/web           Next.js app: Reown AppKit wallet connect (EVM + Solana), multi-wallet profiles
 ```
 
 ## Running
@@ -22,6 +24,7 @@ npm run db:migrate
 npm run registry:sync         # or: -- --tickers NVDA,TSLA --dry
 npm run prices -- NVDA TSLA   # one tick + premium table
 npm run worker                # long-running loops
+npm -w @bb/web run dev        # web app on :3000
 npm test && npm run typecheck
 ```
 
@@ -47,3 +50,12 @@ Each token has a `shareModel`:
 - `unit`: no on-chain multiplier (Ondo EVM)
 
 Prices are normalized to **per share**, and premium is `pricePerShare / reference − 1`, where reference is the latest print including pre/post-market.
+
+## Accounts
+
+Wallet connect only. A profile is a set of wallets:
+
+- **Connected** wallets proved ownership by signing a one-time challenge (`/api/auth/challenge` → `/api/auth/verify`). Any of them signs in to the same profile. Signing while signed in links the wallet.
+- **Watched** addresses are pasted and read-only.
+
+A verified address belongs to exactly one profile. The session is an httpOnly HS256 JWT cookie (`SESSION_SECRET`).
