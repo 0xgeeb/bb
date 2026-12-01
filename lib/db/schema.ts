@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   bigserial,
   uuid,
   boolean,
@@ -272,4 +273,60 @@ export const alerts = pgTable(
     seenAt: timestamp('seen_at', { withTimezone: true }),
   },
   (t) => [index('alerts_profile_idx').on(t.profileId), index('alerts_open_idx').on(t.symbol).where(sql`${t.triggeredAt} is null`)],
+);
+
+// ------------------------------------------------------------------ wallet activity (outside bb)
+
+/**
+ * Stock-token movements found on-chain for a wallet: buys and sells made anywhere (Uniswap, other apps)
+ * and plain transfers. One row per (wallet, chain, tx, token). Trades made in bb are in `trades`.
+ */
+export const walletActivity = pgTable(
+  'wallet_activity',
+  {
+    id: serial('id').primaryKey(),
+    walletId: integer('wallet_id')
+      .notNull()
+      .references(() => wallets.id, { onDelete: 'cascade' }),
+    chain: text('chain').notNull(),
+    txHash: text('tx_hash').notNull(),
+    tokenId: integer('token_id')
+      .notNull()
+      .references(() => tokens.id),
+    underlying: text('underlying').notNull(),
+    /** buy | sell | receive | send */
+    kind: text('kind').notNull(),
+    /** Token units moved (raw integer, as a string). */
+    raw: text('raw').notNull(),
+    shares: doublePrecision('shares').notNull(),
+    /** USD paid or received. Null when it couldn't be determined. */
+    usd: doublePrecision('usd'),
+    /** Where `usd` came from: 'stablecoin' (exact, from the swap's stablecoin leg) or 'reference' (shares × Nasdaq/NYSE price then). */
+    usdSource: text('usd_source'),
+    /** App the transaction went through (e.g. Uniswap), when recognized. */
+    venue: text('venue'),
+    /** Contract the wallet called. */
+    txTo: text('tx_to'),
+    blockNumber: bigint('block_number', { mode: 'number' }).notNull(),
+    ts: timestamp('ts', { withTimezone: true }).notNull(),
+  },
+  (t) => [uniqueIndex('wallet_activity_uniq').on(t.walletId, t.chain, t.txHash, t.tokenId), index('wallet_activity_wallet_ts_idx').on(t.walletId, t.ts)],
+);
+
+/** Last block scanned for activity, per wallet and chain. */
+export const activityCursors = pgTable(
+  'activity_cursors',
+  {
+    walletId: integer('wallet_id')
+      .notNull()
+      .references(() => wallets.id, { onDelete: 'cascade' }),
+    chain: text('chain').notNull(),
+    lastBlock: bigint('last_block', { mode: 'number' }).notNull(),
+    /** First block covered (the lookback start). Anything earlier isn't scanned. */
+    firstBlock: bigint('first_block', { mode: 'number' }).notNull(),
+    /** True once history back to the lookback start is covered, or the node can't serve older blocks. */
+    backfillDone: boolean('backfill_done').notNull().default(false),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.walletId, t.chain] })],
 );

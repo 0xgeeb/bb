@@ -4,6 +4,7 @@
  *  - full price tick every 30m, hot price tick every 30s
  *  - rescan wallet balances older than 5m, so portfolios load from fresh data
  *  - check price alerts after every price tick; snapshot portfolio values every 15m
+ *  - scan wallets for stock-token activity made outside bb every 2m (incremental per chain)
  */
 import '@/lib/server/network';
 import { Redis } from 'ioredis';
@@ -13,12 +14,14 @@ import { collectRegistry, lastRuns, persistRegistry, recordRun } from '@/lib/reg
 import { PriceService } from '@/lib/prices';
 import { scanStaleWallets, snapshotAll } from '@/lib/portfolio';
 import { checkAlerts } from '@/lib/alerts';
+import { scanActivity } from '@/lib/activity';
 
 const REGISTRY_EVERY_MS = 6 * 60 * 60_000;
 const FULL_PRICE_EVERY_MS = 30 * 60_000;
 const HOT_PRICE_EVERY_MS = 30_000;
 const WALLET_SCAN_EVERY_MS = 5 * 60_000;
 const SNAPSHOT_EVERY_MS = 15 * 60_000;
+const ACTIVITY_EVERY_MS = 2 * 60_000;
 
 const db = createDb();
 const redis = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 2 }) : null;
@@ -76,6 +79,10 @@ await every('snapshots', SNAPSHOT_EVERY_MS, async () => ({ profiles: await snaps
 every('wallets', WALLET_SCAN_EVERY_MS, async () => {
   const r = await scanStaleWallets(db, WALLET_SCAN_EVERY_MS);
   return { wallets: r.wallets, holdings: r.holdings, errors: r.errors.length };
+});
+every('activity', ACTIVITY_EVERY_MS, async () => {
+  const r = await scanActivity(db);
+  return { wallets: r.wallets, found: r.found, errors: r.errors.length, ...(r.errors.length ? { firstError: `${r.errors[0]!.chain}: ${r.errors[0]!.error}` } : {}) };
 });
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {

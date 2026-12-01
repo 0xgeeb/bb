@@ -3,42 +3,30 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import type { ChainKey } from '@/lib/core/chains';
+import type { ActivityItem } from '@/lib/activity/list';
 import { api } from '@/lib/api';
-import { chainName } from '@/lib/display';
+import { chainName, issuerColor } from '@/lib/display';
 import { fmtShares, fmtUsd } from '@/lib/format';
 import { txExplorerUrl } from '@/lib/market/explorer';
 import { useProfile } from '@/lib/useProfile';
 import { useAlerts } from '@/components/AlertsBox';
 import { SkeletonRows } from '@/components/ui';
 
-interface Trade {
-  id: string;
-  side: 'buy' | 'sell';
-  underlying: string;
-  fromChain: ChainKey;
-  toChain: ChainKey;
-  shares: number;
-  usd: number;
-  feesUsd: number | null;
-  tool: string | null;
-  txHash: string | null;
-  status: 'pending' | 'done' | 'failed';
-  createdAt: string;
-}
-
 const STATUS = { pending: 'In progress', done: 'Completed', failed: 'Failed' } as const;
+const VERB = { buy: 'Bought', sell: 'Sold', receive: 'Received', send: 'Sent' } as const;
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function ActivityPage() {
   const router = useRouter();
   const { data: profile } = useProfile();
-  const { data: trades } = useQuery({
-    queryKey: ['trades'],
-    queryFn: () => api<{ trades: Trade[] }>('/api/trades').then((r) => r.trades),
+  const { data } = useQuery({
+    queryKey: ['activity'],
+    queryFn: () => api<{ items: ActivityItem[]; scanning: boolean }>('/api/activity'),
     enabled: !!profile,
-    refetchInterval: (q) => (q.state.data?.some((t) => t.status === 'pending') ? 5_000 : 60_000),
+    // Poll quickly while a trade is pending or a wallet's first lookback is running.
+    refetchInterval: (q) => (q.state.data?.scanning || q.state.data?.items.some((t) => t.status === 'pending') ? 5_000 : 60_000),
   });
+  const items = data?.items;
   const { data: alerts } = useAlerts(!!profile);
 
   if (profile === null) {
@@ -54,28 +42,37 @@ export default function ActivityPage() {
       <h1 className="font-serif text-5xl tracking-tight">Activity</h1>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-medium">Trades</h2>
-        {!trades ? (
+        <div>
+          <h2 className="text-xl font-medium">Trades and transfers</h2>
+          <p className="mt-1 max-w-prose text-sm text-muted">
+            Trades made in bb, plus NVDA, SPY, GOOGL and AAPL tokens bought, sold or moved anywhere else from your wallets (EVM chains, recent history).
+          </p>
+        </div>
+        {!items ? (
           <SkeletonRows rows={3} className="h-14" />
-        ) : trades.length === 0 ? (
-          <p className="text-muted">Trades you make in bb show up here. Find a stock with the search bar to make your first one.</p>
+        ) : items.length === 0 ? (
+          <p className="text-muted">{data?.scanning ? 'Looking through your wallets’ recent history…' : 'Trades you make show up here. Find a stock with the search bar to make your first one.'}</p>
         ) : (
           <ul className="divide-y divide-line rounded-[3px] bg-surface ring-1 ring-line">
-            {trades.map((t) => (
+            {items.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-                <div>
-                  <Link href={`/stock/${t.underlying}`} className="font-medium hover:text-cobalt">
-                    {t.side === 'buy' ? 'Bought' : 'Sold'} {fmtShares(t.shares)} {t.underlying}
-                  </Link>
-                  <div className="text-xs text-muted">
-                    {when(t.createdAt)}. {t.fromChain === t.toChain ? chainName(t.toChain) : `${chainName(t.fromChain)} to ${chainName(t.toChain)}`}
-                    {t.tool ? ` via ${t.tool}` : ''}
+                <div className="flex min-w-0 items-start gap-2">
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: issuerColor(t.issuer) }} aria-hidden />
+                  <div className="min-w-0">
+                    <Link href={`/stock/${t.underlying}`} className="font-medium hover:text-cobalt">
+                      {VERB[t.kind]} {fmtShares(t.shares)} {t.underlying}
+                    </Link>
+                    <span className="text-muted"> as {t.symbol}</span>
+                    <div className="text-xs text-muted">
+                      {when(t.ts)}. {t.fromChain === t.chain ? chainName(t.chain) : `${chainName(t.fromChain)} to ${chainName(t.chain)}`}
+                      {t.source === 'bb' ? (t.venue ? ` via bb (${t.venue})` : ' via bb') : t.venue ? ` on ${t.venue}` : t.kind === 'buy' || t.kind === 'sell' ? ' in another app' : ''}
+                    </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div>{fmtUsd(t.usd)}</div>
+                  <div>{t.usd != null ? `${t.usdEstimated ? '≈ ' : ''}${fmtUsd(t.usd)}` : '—'}</div>
                   <div className={`text-xs ${t.status === 'failed' ? 'text-loss' : 'text-muted'}`}>
-                    {STATUS[t.status]}
+                    {t.source === 'bb' ? STATUS[t.status] : t.usdEstimated ? 'Value at Nasdaq/NYSE price' : t.usd != null ? 'Completed' : ''}
                     {t.txHash && (
                       <a href={txExplorerUrl(t.fromChain, t.txHash)} target="_blank" rel="noreferrer" className="ml-2 text-cobalt hover:underline">
                         Transaction

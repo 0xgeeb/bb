@@ -17,8 +17,9 @@ lib/auth           wallet-signature sign-in (EVM incl. ERC-1271/6492, Solana ed2
 lib/market         stock detail (wrappers, premiums, lowest price), search, Nasdaq/NYSE price history
 lib/trade          router + execution: funds, LI.FI quotes, ranking, trade records
 lib/portfolio      balance scanning (Multicall3 on EVM, token accounts on Solana) and unified positions
+lib/activity       on-chain activity (buys, sells, transfers made outside bb) from Transfer logs
 lib/server         server-only helpers for API routes
-worker/            background loops: registry sync, price ticks, wallet rescans -> Postgres + Redis
+worker/            background loops: registry sync, price ticks, wallet rescans, activity scans -> Postgres + Redis
 ```
 
 ## Running
@@ -106,8 +107,51 @@ Non-custodial: the server builds and ranks routes; the user's wallet signs.
 
 ## Polish features
 
-- **Cost basis and return:** average cost from completed bb trades (`trades`), applied only to the shares bought through bb.
+- **Cost basis and return:** average cost from completed bb trades (`trades`) plus buys and sells found on-chain (`wallet_activity`, see Activity), applied only to the shares whose cost is known.
 - **Portfolio chart:** the worker snapshots every profile's value every 15 minutes (`portfolio_snapshots`).
 - **Dividends and splits:** from xStocks' published multiplier history, shown per stock with the trailing-year reinvested yield.
 - **Price alerts:** on the Nasdaq/NYSE price; checked after every price tick; in-app bell + activity page.
 - **Advanced mode:** per-browser toggle that adds token contract addresses (with explorer links) to portfolio and stock pages.
+
+## Activity (trades made outside bb)
+
+The activity page lists trades made in bb plus stock-token activity found on-chain for every EVM wallet on the profile: buys and sells made in any app (Uniswap, Aerodrome, aggregators), and plain transfers in and out. It runs on free public RPCs only, so it's deliberately narrow while testing.
+
+**How it works** (`lib/activity`): the worker runs every 2 minutes. Per wallet address and chain it asks the node for ERC-20 `Transfer` logs of the tracked stock tokens to or from the address (`eth_getLogs`), keeping a cursor (`activity_cursors`) so each run only covers new blocks. For every transaction found it reads the receipt and classifies it from the wallet's net token flows (`classify.ts`, unit-tested):
+
+| Stock | Stablecoin (USDC/USDT/USDG) | Wallet sent the tx | Result |
+|---|---|---|---|
+| in | out | – | **buy**, exact USD |
+| out | in | – | **sell**, exact USD |
+| in | – | yes, through an app | **buy**, USD estimated |
+| out | – | yes, through an app | **sell**, USD estimated |
+| in | – | no | **receive** |
+| out | – | called the token directly | **send** |
+
+Entries go in `wallet_activity`, one per (wallet, chain, tx, token). A transaction bb itself recorded (same tx hash in `trades`) is shown once, as the bb trade. Opening the activity page starts the first scan of any wallet that has never been scanned.
+
+**Tradeoffs we're making (all deliberate, revisit before launch):**
+
+- **Only four stocks:** NVDA, SPY, GOOGL and AAPL (`ACTIVITY_TICKERS` in `lib/activity/scan.ts`), every issuer's version, 3–12 tokens per chain. Public nodes cap how many token addresses one log query may name (publicnode's BSC endpoint: 10), and scanning all ~1,500 tokens per chain would need one query per batch of 10. Activity in any other stock doesn't appear.
+- **EVM only.** Solana activity needs Helius's parsed-transaction API (a real `HELIUS_API_KEY`); Solana wallets show only trades made in bb.
+- **14-day lookback, where the node allows it.** Free nodes limit how far back and how wide one log query can go. Measured on 2026-12-01 for one wallet:
+
+  | Chain | Node used for logs | Max blocks per query | History reached |
+  |---|---|---|---|
+  | Base, Mantle | publicnode | 50,000 | 14 days (Base after ~3 runs) |
+  | Arbitrum | arb1.arbitrum.io (publicnode only keeps ~100 blocks) | 50,000 | 14 days |
+  | Optimism | mainnet.optimism.io (publicnode only keeps recent blocks) | 10,000 | 14 days |
+  | Robinhood Chain | rpc.mainnet.chain.robinhood.com | 50,000 | grows ~5 days per run, reaches 14 |
+  | BSC | publicnode, 10 tokens per query | 5,000 | grows ~2 days per run |
+  | Ink | rpc-gel.inkonchain.com | 1,000 | grows ~1 day per run |
+  | Ethereum | publicnode (no free node tried serves old logs) | 5,000 | **~0.7 days**, then only new activity |
+  | Monad | rpc.monad.xyz | ~100 | **minutes**; effectively new activity only |
+  | HyperEVM | rpc.hyperliquid.xyz | 1,000 | **often rate-limited**; retried every run |
+
+  Each run spends at most 40 log queries per wallet and chain: first on catching up to the newest block, then on extending history backwards until 14 days are covered or the node stops serving older blocks. Setting a paid `*_RPC_URL` (Alchemy etc.) for a chain lifts these limits; Ethereum, Monad and HyperEVM need it for real history.
+- **USD values are sometimes estimates.** When a swap has a stablecoin leg (USDC/USDT/USDG), the amount is exact. When it was paid or received in ETH or another token, the value shown is shares × the Nasdaq/NYSE price at that time (from `reference_price_history`, else the latest price), marked "≈" on the page. ETH a seller receives arrives as an internal transfer, which `Transfer` logs don't show.
+- **Classification is heuristic.** Buys through relayers or intent systems (the wallet didn't send the transaction) and Coinbase-app mints show as "received". Swaps of one stock for another get no USD value. Transfers between your own wallets show as a send and a receive.
+- **App names** come from a short list of known router addresses (`VENUES` in `classify.ts`); anything else shows as "in another app".
+- **Share counts use today's multiplier** for multiplier tokens (Robinhood, bStocks, Coinbase, xStocks on Solana), not the multiplier at the time of the trade; the difference is the dividends reinvested since (well under 1%).
+- **Cost basis** now includes buys and sells found on-chain with a USD value (exact or estimated). Transfers in carry no cost, so shares received from elsewhere still have no return shown.
+- **Load:** the first scan of one wallet takes about 1–2 minutes (all chains in parallel, mostly waiting on slow nodes); later runs take 15–20 seconds. Every EVM wallet on every profile is scanned every 2 minutes, including watched addresses.

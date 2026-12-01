@@ -43,7 +43,11 @@ About 15 tickers were skipped in slices 2–3 because Jupiter rate-limited Ondo-
 - [ ] **Solana routes need a connected Solana wallet before they show a price.** Quote with a placeholder address so users can compare prices before connecting one.
 - [ ] **Gas refuel:** when a buy lands on a chain where the wallet has no gas, add a small native-token top-up to the route instead of only warning.
 - [ ] **Unknown tokens in wallets:** scans only check registry tokens. Fingerprint-check unfamiliar tokens found in a wallet and add the genuine ones.
-- [ ] **Cost basis** covers only trades made in bb. Import past transfers and swaps from wallet history.
+- [x] **Activity from outside bb** (first version): buys, sells and transfers of NVDA, SPY, GOOGL and AAPL tokens on EVM chains, 14-day lookback where free nodes allow, and they count toward cost basis. Tradeoffs are listed in README "Activity".
+  - [ ] Widen beyond four stocks: needs an indexer (Alchemy `alchemy_getAssetTransfers`) or paid RPCs without the address-per-query limits.
+  - [ ] Ethereum, Monad and HyperEVM history: free nodes serve almost none; needs paid `*_RPC_URL`s.
+  - [ ] Solana activity via Helius parsed transactions.
+  - [ ] Exact USD for ETH-paid trades (read the ETH leg from traces or the WETH unwrap) instead of the reference-price estimate.
 - [ ] **Alerts** are in-app only (no email by design). Consider browser push notifications.
 - [ ] **Live updates** use polling. Redis pub/sub is already published by the worker (`bb:quotes`); add server-sent events.
 - [ ] **Trust levels:** Ondo on Robinhood Chain and Solana, and Robinhood Stock Tokens, are matched against pinned tokens rather than issuer-published addresses. Replace them with official anchors when issuers publish them.
