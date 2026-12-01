@@ -2,6 +2,7 @@
 
 import { createAppKit } from '@reown/appkit/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useLiveUpdates } from '@/lib/useLive';
 import { useState, type ReactNode } from 'react';
 import { cookieToInitialState, WagmiProvider, type Config } from 'wagmi';
 import { metadata, networks, projectId, solanaAdapter, wagmiAdapter } from '@/lib/appkit';
@@ -36,6 +37,7 @@ createAppKit({
 
 export function Providers({ children, cookies }: { children: ReactNode; cookies: string | null }) {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false } } }));
+  useLiveUpdates(queryClient);
   const initialState = cookieToInitialState(wagmiAdapter.wagmiConfig as Config, cookies);
   return (
     <WagmiProvider config={wagmiAdapter.wagmiConfig as Config} initialState={initialState}>

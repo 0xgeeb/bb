@@ -15,6 +15,7 @@ import { TradePanel, type SellableHolding } from '@/components/TradePanel';
 import { CorporateActions } from '@/components/CorporateActions';
 import { AlertsBox } from '@/components/AlertsBox';
 import { useAdvanced } from '@/lib/useAdvanced';
+import { pollEvery, useLiveConnected } from '@/lib/useLive';
 
 const MARKET_STATE: Record<string, string> = {
   regular: 'Market open',
@@ -33,10 +34,11 @@ const compactUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency:
 
 export default function StockPage({ params }: { params: Promise<{ symbol: string }> }) {
   const symbol = decodeURIComponent(use(params).symbol).toUpperCase();
+  const live = useLiveConnected();
   const { data: stock, isPending, error } = useQuery({
     queryKey: ['stock', symbol],
     queryFn: () => api<StockDetail>(`/api/stocks/${symbol}`),
-    refetchInterval: 30_000,
+    refetchInterval: pollEvery(live, 30_000),
   });
 
   if (error instanceof ApiError && error.status === 404) {

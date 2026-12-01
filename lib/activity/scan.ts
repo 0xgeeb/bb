@@ -67,6 +67,8 @@ interface RawLog {
 export interface ActivityScanReport {
   wallets: number;
   found: number;
+  /** Wallets that got new entries this run. */
+  walletIds: number[];
   errors: { chain: ChainKey; address: string; error: string }[];
 }
 
@@ -88,7 +90,7 @@ async function run(db: Db, walletIds?: number[]): Promise<ActivityScanReport> {
     .select({ id: wallets.id, address: wallets.address })
     .from(wallets)
     .where(walletIds ? and(eq(wallets.kind, 'evm'), inArray(wallets.id, walletIds.length ? walletIds : [-1])) : eq(wallets.kind, 'evm'));
-  const report: ActivityScanReport = { wallets: ws.length, found: 0, errors: [] };
+  const report: ActivityScanReport = { wallets: ws.length, found: 0, walletIds: [], errors: [] };
   if (!ws.length) return report;
 
   const tracked = (await listActiveTokens(db)).filter((t) => ACTIVITY_TICKERS.includes(t.underlying) && CHAINS[t.chain].kind === 'evm');
@@ -102,7 +104,9 @@ async function run(db: Db, walletIds?: number[]): Promise<ActivityScanReport> {
       const chainTokens = tracked.filter((t) => t.chain === chain);
       for (const [address, ids] of byAddress) {
         try {
-          report.found += await scanChain(db, chain, address, ids, chainTokens);
+          const n = await scanChain(db, chain, address, ids, chainTokens);
+          report.found += n;
+          if (n) report.walletIds.push(...ids);
         } catch (e) {
           report.errors.push({ chain, address, error: errMsg(e) });
         }

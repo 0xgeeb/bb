@@ -9,6 +9,7 @@ import { chainName, issuerColor } from '@/lib/display';
 import { fmtShares, fmtUsd } from '@/lib/format';
 import { txExplorerUrl } from '@/lib/market/explorer';
 import { useProfile } from '@/lib/useProfile';
+import { pollEvery, useLiveConnected } from '@/lib/useLive';
 import { useAlerts } from '@/components/AlertsBox';
 import { SkeletonRows } from '@/components/ui';
 
@@ -19,12 +20,13 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'sh
 export default function ActivityPage() {
   const router = useRouter();
   const { data: profile } = useProfile();
+  const live = useLiveConnected();
   const { data } = useQuery({
     queryKey: ['activity'],
     queryFn: () => api<{ items: ActivityItem[]; scanning: boolean }>('/api/activity'),
     enabled: !!profile,
     // Poll quickly while a trade is pending or a wallet's first lookback is running.
-    refetchInterval: (q) => (q.state.data?.scanning || q.state.data?.items.some((t) => t.status === 'pending') ? 5_000 : 60_000),
+    refetchInterval: (q) => (q.state.data?.scanning || q.state.data?.items.some((t) => t.status === 'pending') ? 5_000 : pollEvery(live, 60_000)),
   });
   const items = data?.items;
   const { data: alerts } = useAlerts(!!profile);

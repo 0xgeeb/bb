@@ -88,6 +88,6 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [ ] **Unknown tokens in wallets:** scans only check registry tokens. Fingerprint-check unfamiliar tokens found in a wallet and add the genuine ones.
 - [x] **Activity from outside bb**: first version done, see "Activity system" above.
 - [ ] **Alerts via Telegram.** Alerts are in-app only now; send them as Telegram messages (link a Telegram chat to the profile, deliver from the worker).
-- [ ] **Live updates** use polling. Redis pub/sub is already published by the worker (`bb:quotes`); add server-sent events.
+- [x] **Live updates** now arrive as server-sent events (`/api/stream`): new prices, fired alerts and new on-chain activity refresh the page right away; polling only runs as a 5-minute fallback while connected.
 - [ ] **Trust levels:** Ondo on Robinhood Chain and Solana, and Robinhood Stock Tokens, are matched against pinned tokens rather than issuer-published addresses. Replace them with official anchors when issuers publish them.
 - [x] **Show data caveats on the site.** Tokens now carry short labels ("Counted 1:1", "Ratio not read yet", "Pinned token") with a tooltip, on the stock page's token list and portfolio holdings, with full notes under each list; "≈" activity values have a tooltip; how-it-works has a section on them (`lib/core/caveats.ts`). Ondo EVM tokens counted 1:1 with shares, pinned-token trust levels, estimated (≈) USD values and similar cases should be visible on the relevant token, position and activity views, not just in this file.

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
 import { chunk, premium } from '@/lib/core';
+import { QUOTES_CHANNEL } from '@/lib/events';
 import { referencePriceHistory, referencePrices, tokenPriceHistory, tokenQuotes, type Db } from '@/lib/db';
 import { listActiveTokens, type ActiveToken } from '@/lib/registry';
 import { onchainQuotes, type OnchainQuote } from './onchain.ts';
@@ -25,7 +26,7 @@ export interface UnderlyingSnapshot {
 
 export const REDIS_KEYS = {
   snapshot: (symbol: string) => `bb:snap:${symbol}`,
-  channel: 'bb:quotes',
+  channel: QUOTES_CHANNEL,
 };
 
 const TOKEN_LIST_TTL_MS = 5 * 60_000;

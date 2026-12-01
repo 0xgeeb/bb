@@ -111,6 +111,7 @@ Non-custodial: the server builds and ranks routes; the user's wallet signs.
 - **Portfolio chart:** the worker snapshots every profile's value every 15 minutes (`portfolio_snapshots`).
 - **Dividends and splits:** from xStocks' published multiplier history, shown per stock with the trailing-year reinvested yield.
 - **Price alerts:** on the Nasdaq/NYSE price; checked after every price tick; in-app bell + activity page.
+- **Live updates:** the worker publishes on Redis (`bb:quotes` after every price tick, `bb:events` when alerts fire or new on-chain activity is saved); `/api/stream` forwards them to the browser as server-sent events, filtered to the viewer's profile and wallets, and `lib/useLive.ts` refreshes the affected queries. While the stream is open, polling drops to a 5-minute safety net.
 - **Advanced mode:** per-browser toggle that adds token contract addresses (with explorer links) to portfolio and stock pages.
 
 ## Activity (trades made outside bb)

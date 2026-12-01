@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { pollEvery, useLiveConnected } from '@/lib/useLive';
 import { api } from '@/lib/api';
 import { fmtUsd } from '@/lib/format';
 import { Button } from './ui';
@@ -18,7 +19,8 @@ export interface Alert {
 }
 
 export function useAlerts(enabled: boolean) {
-  return useQuery({ queryKey: ['alerts'], queryFn: () => api<{ alerts: Alert[] }>('/api/alerts').then((r) => r.alerts), enabled, refetchInterval: 60_000 });
+  const live = useLiveConnected();
+  return useQuery({ queryKey: ['alerts'], queryFn: () => api<{ alerts: Alert[] }>('/api/alerts').then((r) => r.alerts), enabled, refetchInterval: pollEvery(live, 60_000) });
 }
 
 /** Price alerts for one stock, on the Nasdaq/NYSE price. */

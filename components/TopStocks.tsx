@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import type { StockSummary } from '@/lib/market/stocks';
+import { pollEvery, useLiveConnected } from '@/lib/useLive';
 import { api } from '@/lib/api';
 import { fmtPct, fmtUsd } from '@/lib/format';
 import { SkeletonRows } from './ui';
@@ -10,7 +11,8 @@ import { SkeletonRows } from './ui';
 const compactUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
 
 export function TopStocks({ limit = 8 }: { limit?: number }) {
-  const { data } = useQuery({ queryKey: ['top', limit], queryFn: () => api<{ results: StockSummary[] }>(`/api/search?limit=${limit}`), refetchInterval: 60_000 });
+  const live = useLiveConnected();
+  const { data } = useQuery({ queryKey: ['top', limit], queryFn: () => api<{ results: StockSummary[] }>(`/api/search?limit=${limit}`), refetchInterval: pollEvery(live, 60_000) });
   if (data && !data.results.length) return null;
   return (
     <section>

@@ -22,8 +22,8 @@ export async function markAlertsSeen(db: Db, profileId: string) {
   await db.update(alerts).set({ seenAt: new Date() }).where(and(eq(alerts.profileId, profileId), isNotNull(alerts.triggeredAt), isNull(alerts.seenAt)));
 }
 
-/** Triggers open alerts whose condition the latest reference price meets. Returns how many fired. */
-export async function checkAlerts(db: Db): Promise<number> {
+/** Triggers open alerts whose condition the latest reference price meets. Returns the profiles whose alerts fired (one entry per alert). */
+export async function checkAlerts(db: Db): Promise<string[]> {
   const fired = await db.execute(sql`
     update ${alerts} a
        set triggered_at = now(), triggered_price = r.price
@@ -31,6 +31,6 @@ export async function checkAlerts(db: Db): Promise<number> {
      where r.symbol = a.symbol
        and a.triggered_at is null
        and ((a.direction = 'above' and r.price >= a.price) or (a.direction = 'below' and r.price <= a.price))
-    returning a.id`);
-  return fired.length;
+    returning a.profile_id`);
+  return fired.map((r) => (r as { profile_id: string }).profile_id);
 }

@@ -15,6 +15,7 @@ import { PriceService } from '@/lib/prices';
 import { scanStaleWallets, snapshotAll } from '@/lib/portfolio';
 import { checkAlerts } from '@/lib/alerts';
 import { repriceActivity, scanActivity } from '@/lib/activity';
+import { EVENTS_CHANNEL, type LiveEvent } from '@/lib/events';
 
 const REGISTRY_EVERY_MS = 6 * 60 * 60_000;
 const FULL_PRICE_EVERY_MS = 30 * 60_000;
@@ -26,6 +27,8 @@ const ACTIVITY_EVERY_MS = 2 * 60_000;
 const db = createDb();
 const redis = process.env.REDIS_URL ? new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 2 }) : null;
 const prices = new PriceService(db, redis);
+/** Tells open browser tabs (via /api/stream) that something of theirs changed. */
+const publish = (ev: LiveEvent) => redis?.publish(EVENTS_CHANNEL, JSON.stringify(ev)).catch(() => {});
 const log = (scope: string, m: unknown) => console.log(new Date().toISOString(), `[${scope}]`, m);
 
 const DISCOVERY_SLICES = 4; // full discovery coverage every 4 runs (24h)
@@ -74,7 +77,12 @@ if (!row?.n) await runRegistry();
 else void runRegistry();
 await prices.init();
 await every('prices:full', FULL_PRICE_EVERY_MS, () => prices.tick({ full: true }))();
-every('prices:hot', HOT_PRICE_EVERY_MS, async () => ({ ...(await prices.tick()), alertsFired: await checkAlerts(db) }));
+every('prices:hot', HOT_PRICE_EVERY_MS, async () => {
+  const tick = await prices.tick();
+  const fired = await checkAlerts(db);
+  if (fired.length) void publish({ type: 'alerts', profileIds: [...new Set(fired)] });
+  return { ...tick, alertsFired: fired.length };
+});
 await every('snapshots', SNAPSHOT_EVERY_MS, async () => ({ profiles: await snapshotAll(db) }))();
 every('wallets', WALLET_SCAN_EVERY_MS, async () => {
   const r = await scanStaleWallets(db, WALLET_SCAN_EVERY_MS);
@@ -82,6 +90,7 @@ every('wallets', WALLET_SCAN_EVERY_MS, async () => {
 });
 every('activity', ACTIVITY_EVERY_MS, async () => {
   const r = await scanActivity(db);
+  if (r.walletIds.length) void publish({ type: 'activity', walletIds: [...new Set(r.walletIds)] });
   return { wallets: r.wallets, found: r.found, errors: r.errors.length, ...(r.errors.length ? { firstError: `${r.errors[0]!.chain}: ${r.errors[0]!.error}` } : {}) };
 });
 
