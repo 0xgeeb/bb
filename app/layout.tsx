@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Instrument_Sans, Instrument_Serif } from 'next/font/google';
 import { Header } from '@/components/Header';
+import { getProfile } from '@/lib/auth';
+import { db } from '@/lib/server/db';
+import { Prefetched } from '@/lib/server/prefetch';
+import { currentProfileId } from '@/lib/server/session';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -15,12 +19,16 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookies = (await headers()).get('cookie');
+  const profileId = await currentProfileId();
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body className="min-h-dvh">
         <Providers cookies={cookies}>
-          <Header />
-          <main className="mx-auto w-full max-w-3xl px-5 pb-24 pt-10 sm:pt-16">{children}</main>
+          {/* The signed-in profile (header, page gates) arrives with the page. */}
+          <Prefetched queries={[{ key: ['me'], load: async () => (profileId ? await getProfile(db(), profileId) : null) }]}>
+            <Header />
+            <main className="mx-auto w-full max-w-3xl px-5 pb-24 pt-10 sm:pt-16">{children}</main>
+          </Prefetched>
         </Providers>
       </body>
     </html>

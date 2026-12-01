@@ -9,11 +9,13 @@ import { usePortfolio } from '@/lib/usePortfolio';
 import { Button, CaveatNotes, CaveatTags, Notice, Skeleton, SkeletonRows } from './ui';
 import { PortfolioChart } from './PortfolioChart';
 import { useAdvanced } from '@/lib/useAdvanced';
+import { useHydrated } from '@/lib/useHydrated';
 import { tokenExplorerUrl } from '@/lib/market/explorer';
 
 /** `walletCount` is null while the profile is still loading. */
 export function PortfolioView({ walletCount }: { walletCount: number | null }) {
   const { data, isPending, error, refresh, forcing } = usePortfolio(true);
+  const hydrated = useHydrated();
   const wallets = walletCount == null ? 'your wallets' : `${walletCount} ${walletCount === 1 ? 'wallet' : 'wallets'}`;
 
   if (isPending) {
@@ -45,7 +47,7 @@ export function PortfolioView({ walletCount }: { walletCount: number | null }) {
           </p>
         )}
         <div className="flex items-center gap-3 pt-2 text-xs text-muted">
-          <span>{filling ? `Reading ${wallets} on every chain…` : data.refreshing || forcing ? 'Updating balances…' : `Balances updated ${fmtAgo(data.scannedAt)}`}</span>
+          <span>{filling ? `Reading ${wallets} on every chain…` : data.refreshing || forcing ? 'Updating balances…' : hydrated ? `Balances updated ${fmtAgo(data.scannedAt)}` : 'Balances updated'}</span>
           <Button variant="quiet" className="text-xs" onClick={refresh} disabled={forcing}>
             Refresh
           </Button>

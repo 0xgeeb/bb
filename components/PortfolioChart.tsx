@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from './ui';
 import { useState } from 'react';
+import { useHydrated } from '@/lib/useHydrated';
 import { api } from '@/lib/api';
 import { fmtUsd } from '@/lib/format';
 import { LineChart, type Point } from './LineChart';
@@ -22,7 +23,8 @@ export function PortfolioChart() {
   const [hover, setHover] = useState<Point | null>(null);
   const { data } = useQuery({ queryKey: ['portfolio-history', range], queryFn: () => api<{ points: Point[] }>(`/api/portfolio/history?range=${range}`), refetchInterval: 5 * 60_000 });
   const points = data?.points ?? [];
-  const fmtTime = (t: number) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: range === '1w' ? 'numeric' : undefined });
+  const hydrated = useHydrated();
+  const fmtTime = (t: number) => (hydrated ? new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: range === '1w' ? 'numeric' : undefined }) : '');
 
   if (points.length < 2) {
     return data ? <p className="text-xs text-muted">Your value chart fills in as bb records your portfolio every 15 minutes.</p> : <Skeleton className="h-[180px] w-full" />;
