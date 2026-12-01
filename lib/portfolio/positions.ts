@@ -1,4 +1,4 @@
-import { ISSUERS, premium, type ChainKey, type IssuerKey } from '@/lib/core';
+import { ISSUERS, premium, tokenCaveats, type Caveat, type ChainKey, type IssuerKey } from '@/lib/core';
 
 /** One wrapper held in one wallet, with everything needed to value it. */
 export interface HoldingRow {
@@ -9,6 +9,9 @@ export interface HoldingRow {
   chain: ChainKey;
   tokenSymbol: string;
   tokenAddress: string;
+  shareModel: string;
+  trust: string;
+  multiplier: number | null;
   raw: string;
   shares: number;
   /** On-chain price per share-equivalent, if quoted. */
@@ -38,6 +41,7 @@ export interface PositionHolding {
   liquidityUsd: number | null;
   /** Share of this position's shares. */
   weight: number;
+  caveats: Caveat[];
 }
 
 export interface Position {
@@ -112,6 +116,7 @@ export function buildPortfolio(rows: HoldingRow[]): Portfolio {
         premium: prem,
         liquidityUsd: r.liquidityUsd,
         weight: shares > 0 ? r.shares / shares : 0,
+        caveats: tokenCaveats(r),
       };
     });
     holdings.sort((a, b) => (b.value ?? 0) - (a.value ?? 0) || b.shares - a.shares);

@@ -10,6 +10,7 @@
   --color-cobalt-dark: #1a31b8;
   --color-gain: #0f8a4f;
   --color-loss: #c8322f;
+  --color-caution: #9a5b00;
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }

@@ -10,7 +10,7 @@ import { fmtPct, fmtShares, fmtUsd, fmtUsdSigned } from '@/lib/format';
 import { useProfile } from '@/lib/useProfile';
 import { usePortfolio } from '@/lib/usePortfolio';
 import { PriceChart } from '@/components/PriceChart';
-import { Notice, Skeleton, SkeletonRows } from '@/components/ui';
+import { CaveatNotes, CaveatTags, Notice, Skeleton, SkeletonRows } from '@/components/ui';
 import { TradePanel, type SellableHolding } from '@/components/TradePanel';
 import { CorporateActions } from '@/components/CorporateActions';
 import { AlertsBox } from '@/components/AlertsBox';
@@ -232,6 +232,7 @@ function WrapperTable({ stock }: { stock: StockDetail }) {
                 <span className="text-muted"> on {w.chainName}</span>
                 <span className="block text-xs text-muted">
                   {w.issuerName}. {TRUST[w.trust]}
+                  <CaveatTags caveats={w.caveats} />
                 </span>
                 {w.tokenId === stock.bestWrapperId && <span className="mt-1 inline-block rounded-[3px] bg-cobalt/10 px-1.5 py-0.5 text-xs text-cobalt-dark">Lowest price</span>}
               </span>
@@ -268,6 +269,7 @@ function WrapperTable({ stock }: { stock: StockDetail }) {
           {showAll ? 'Hide tokens with no trading' : `Show ${untraded} more ${untraded === 1 ? 'token' : 'tokens'} with no trading`}
         </button>
       )}
+      <CaveatNotes caveats={rows.map((w) => w.caveats)} />
       <p className="text-xs text-muted">
         <Link href="/how-it-works" className="hover:text-ink">
           How tokens are verified
@@ -291,6 +293,7 @@ function WrapperRow({ w, best }: { w: Wrapper; best: boolean }) {
             {best && <span className="ml-2 whitespace-nowrap rounded-[3px] bg-cobalt/10 px-1.5 py-0.5 text-xs text-cobalt-dark">Lowest price</span>}
             <span className="block text-xs text-muted">
               {w.issuerName}. {TRUST[w.trust]}
+                  <CaveatTags caveats={w.caveats} />
             </span>
             {advanced && <span className="block break-all font-mono text-[11px] text-muted">{w.address}</span>}
           </span>

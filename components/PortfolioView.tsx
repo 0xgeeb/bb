@@ -6,7 +6,7 @@ import type { Position } from '@/lib/portfolio/positions';
 import { chainName, issuerColor } from '@/lib/display';
 import { fmtAgo, fmtPct, fmtShares, fmtUsd, fmtUsdSigned } from '@/lib/format';
 import { usePortfolio } from '@/lib/usePortfolio';
-import { Button, Notice, Skeleton, SkeletonRows } from './ui';
+import { Button, CaveatNotes, CaveatTags, Notice, Skeleton, SkeletonRows } from './ui';
 import { PortfolioChart } from './PortfolioChart';
 import { useAdvanced } from '@/lib/useAdvanced';
 import { tokenExplorerUrl } from '@/lib/market/explorer';
@@ -180,6 +180,7 @@ function PositionRow({ p }: { p: Position }) {
                         <span className="block text-xs text-muted">
                           {h.issuerName}
                           <span className="sm:hidden"> on {chainName(h.chain)}</span>
+                          <CaveatTags caveats={h.caveats} />
                         </span>
                         {advanced && (
                           <a href={tokenExplorerUrl(h.chain, h.address)} target="_blank" rel="noreferrer" className="block break-all font-mono text-[11px] text-muted hover:text-cobalt">
@@ -198,6 +199,9 @@ function PositionRow({ p }: { p: Position }) {
               ))}
             </tbody>
           </table>
+          <div className="mt-3">
+            <CaveatNotes caveats={p.holdings.map((h) => h.caveats)} />
+          </div>
           {p.partiallyPriced && <p className="mt-3 text-xs text-muted">Some holdings have no price yet and are counted as $0.</p>}
           {p.basis && p.basis.shares < p.shares - 1e-9 && (
             <p className="mt-3 text-xs text-muted">Cost and return cover the {fmtShares(p.basis.shares)} shares bought through bb. The rest came from outside bb.</p>

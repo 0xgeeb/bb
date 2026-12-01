@@ -10,6 +10,9 @@ const base = {
   liquidityUsd: 1_000_000,
   quotedAt: new Date(),
   raw: '0',
+  shareModel: 'scaled_ui',
+  trust: 'official',
+  multiplier: 1.01,
 };
 
 const row = (o: Partial<HoldingRow>): HoldingRow => ({

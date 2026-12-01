@@ -73,7 +73,9 @@ export default function ActivityPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div>{t.usd != null ? `${t.usdEstimated ? '≈ ' : ''}${fmtUsd(t.usd)}` : '—'}</div>
+                  <div title={t.usdEstimated ? 'Shares × the Nasdaq/NYSE price at the time: the amount paid or received couldn’t be read from the transaction.' : undefined}>
+                    {t.usd != null ? `${t.usdEstimated ? '≈ ' : ''}${fmtUsd(t.usd)}` : '—'}
+                  </div>
                   <div className={`text-xs ${t.status === 'failed' ? 'text-loss' : 'text-muted'}`}>
                     {t.source === 'bb' ? STATUS[t.status] : t.usdEstimated ? 'Value at Nasdaq/NYSE price' : t.usd != null ? 'Completed' : ''}
                     {t.txHash && (

@@ -39,6 +39,35 @@ export default function HowItWorks() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-xl font-medium">Where the numbers are less exact</h2>
+        <p>bb marks these cases wherever the token appears, with a short label you can hover for details.</p>
+        <dl className="space-y-2 text-sm">
+          <div>
+            <dt className="font-medium text-caution">Counted 1:1</dt>
+            <dd className="text-muted">
+              Ondo tokens on EVM chains have no share ratio on-chain, so one token is counted as one share. Ondo reinvests dividends into the token, so over time one token can be worth slightly more than one share, which shows up as a small premium.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-caution">Ratio not read yet</dt>
+            <dd className="text-muted">The token has an on-chain share ratio, but bb hasn’t read it yet. It’s counted 1:1 until the next price update.</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-caution">Pinned token</dt>
+            <dd className="text-muted">
+              Ondo on Robinhood Chain and Solana, and Robinhood’s own stock tokens: the issuer hasn’t published these addresses, so bb pinned a well-traded token itself and matches the rest against it.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">≈ on activity</dt>
+            <dd className="text-muted">
+              A trade made outside bb with neither a stablecoin nor the chain’s coin (ETH, BNB…) visible in the transaction is valued at the Nasdaq/NYSE price at that time, not the amount actually paid.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-xl font-medium">Premium and discount</h2>
         <p>
           Each token’s on-chain price per share is compared with the latest Nasdaq or NYSE price, including pre-market and after-hours. A positive premium means you pay more on-chain than the stock trades for. Gaps tend to widen at night and on weekends, when the stock market is closed and on-chain liquidity is thin.

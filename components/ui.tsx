@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 import type { WalletKind } from '@/lib/api';
+import { uniqueCaveats, type Caveat } from '@/lib/core/caveats';
 
 type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 
@@ -49,5 +50,34 @@ export function SkeletonRows({ rows = 3, className = 'h-12' }: { rows?: number; 
         <Skeleton key={i} className={`w-full ${className}`} />
       ))}
     </div>
+  );
+}
+
+/** Short labels for a token's caveats, inline after its issuer name. The full sentence is in the tooltip and in CaveatNotes. */
+export function CaveatTags({ caveats }: { caveats: Caveat[] }) {
+  if (!caveats.length) return null;
+  return (
+    <>
+      {caveats.map((c) => (
+        <span key={c.key} title={c.text} className="ml-1.5 cursor-help whitespace-nowrap text-caution underline decoration-dotted underline-offset-2">
+          {c.label}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** The full sentence for each distinct caveat in a list, under it. */
+export function CaveatNotes({ caveats }: { caveats: Caveat[][] }) {
+  const notes = uniqueCaveats(caveats);
+  if (!notes.length) return null;
+  return (
+    <ul className="space-y-1 text-xs text-muted">
+      {notes.map((c) => (
+        <li key={c.text}>
+          <span className="text-caution">{c.label}:</span> {c.text}
+        </li>
+      ))}
+    </ul>
   );
 }

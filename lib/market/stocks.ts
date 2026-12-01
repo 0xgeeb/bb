@@ -1,5 +1,5 @@
 import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
-import { CHAINS, ISSUERS, premium, type ChainKey, type Issuer, type IssuerKey, type TrustLevel } from '@/lib/core';
+import { CHAINS, ISSUERS, premium, tokenCaveats, type Caveat, type ChainKey, type Issuer, type IssuerKey, type TrustLevel } from '@/lib/core';
 import { referencePrices, tokenQuotes, tokens, underlyings, type Db } from '@/lib/db';
 
 export interface Wrapper {
@@ -12,6 +12,8 @@ export interface Wrapper {
   address: string;
   explorerUrl: string;
   trust: TrustLevel;
+  /** How its shares, price or identity are known, when that needs saying. */
+  caveats: Caveat[];
   pricePerShare: number | null;
   premium: number | null;
   liquidityUsd: number | null;
@@ -61,6 +63,8 @@ export async function getStock(db: Db, rawSymbol: string): Promise<StockDetail |
       symbol: tokens.symbol,
       address: tokens.address,
       trust: tokens.trust,
+      shareModel: tokens.shareModel,
+      multiplier: tokenQuotes.multiplier,
       pricePerShare: tokenQuotes.pricePerShare,
       liquidityUsd: tokenQuotes.liquidityUsd,
       volume24hUsd: tokenQuotes.volume24hUsd,
@@ -84,6 +88,7 @@ export async function getStock(db: Db, rawSymbol: string): Promise<StockDetail |
         address: r.address,
         explorerUrl: tokenExplorerUrl(chain, r.address),
         trust: r.trust as TrustLevel,
+        caveats: tokenCaveats(r),
         pricePerShare: r.pricePerShare,
         premium: r.pricePerShare != null && ref ? premium(r.pricePerShare, ref.price) : null,
         liquidityUsd: r.liquidityUsd,
