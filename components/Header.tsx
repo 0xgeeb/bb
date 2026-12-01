@@ -7,6 +7,7 @@ import { useWalletAuth } from '@/lib/useWalletAuth';
 import { Button } from './ui';
 import { StockSearch } from './StockSearch';
 import { AlertsBell } from './AlertsBell';
+import { ProfileConflictDialog } from './ProfileConflictDialog';
 
 export function Header() {
   const pathname = usePathname();
@@ -65,6 +66,7 @@ export function Header() {
       <div className="border-t border-line px-5 py-2 md:hidden">
         <StockSearch />
       </div>
+      <ProfileConflictDialog />
     </header>
   );
 }

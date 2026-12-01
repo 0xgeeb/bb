@@ -3,7 +3,7 @@ import nacl from 'tweetnacl';
 import { privateKeyToAccount } from 'viem/accounts';
 import { describe, expect, it } from 'vitest';
 import { buildChallengeMessage, normalizeWalletAddress, verifyWalletSignature } from './signature.ts';
-import { createSessionToken, readSessionToken } from './session.ts';
+import { createMergeTicket, createResumeToken, createSessionToken, readMergeTicket, readResumeToken, readSessionToken } from './session.ts';
 
 const msg = buildChallengeMessage({
   kind: 'evm',
@@ -47,5 +47,16 @@ describe('session', () => {
     const t = await createSessionToken('p1');
     expect(await readSessionToken(t)).toBe('p1');
     expect(await readSessionToken(t + 'x')).toBeNull();
+  });
+
+  it('keeps session, resume and merge tokens apart', async () => {
+    process.env.SESSION_SECRET = 'x'.repeat(32);
+    const resume = await createResumeToken('p1');
+    expect(await readResumeToken(resume)).toBe('p1');
+    expect(await readSessionToken(resume)).toBeNull();
+    expect(await readResumeToken(await createSessionToken('p1'))).toBeNull();
+    const ticket = await createMergeTicket('p1', 'p2');
+    expect(await readMergeTicket(ticket)).toEqual({ profileId: 'p1', otherProfileId: 'p2' });
+    expect(await readSessionToken(ticket)).toBeNull();
   });
 });

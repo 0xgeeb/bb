@@ -6,7 +6,8 @@ import { useSignMessage } from 'wagmi';
 import { useAppKitAccount, useAppKitProvider } from '@reown/appkit/react';
 import type { Provider as SolanaProvider } from '@reown/appkit-adapter-solana/react';
 import { api, type Profile, type WalletKind } from './api';
-import { useProfile, useRefreshProfile } from './useProfile';
+import { forgetProfile, rememberProfile, useProfile, useRefreshProfile } from './useProfile';
+import { setProfileConflict, type ProfileConflict } from './profileConflict';
 
 export interface ConnectedAccount {
   kind: WalletKind;
@@ -51,7 +52,10 @@ export function useWalletAuth() {
         if (!solProvider) throw new Error('Solana wallet not ready');
         signature = bs58.encode(await solProvider.signMessage(new TextEncoder().encode(message)));
       }
-      const res = await api<{ profile: Profile }>('/api/auth/verify', { body: { nonce, signature } });
+      const res = await api<{ profile: Profile; resume?: string; conflict?: ProfileConflict }>('/api/auth/verify', { body: { nonce, signature } });
+      rememberProfile(res.resume);
+      // The wallet is on another profile too: ask which one to keep (ProfileConflictDialog).
+      if (res.conflict) setProfileConflict(res.conflict);
       await refresh();
       return res.profile;
     } catch (e) {
@@ -64,6 +68,7 @@ export function useWalletAuth() {
   }
 
   async function signOut() {
+    forgetProfile();
     await api('/api/auth/logout', { method: 'POST' });
     await refresh();
   }

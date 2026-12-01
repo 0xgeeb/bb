@@ -1,13 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { and, asc, eq, isNull, gt, sql } from 'drizzle-orm';
-import { authChallenges, profiles, wallets, type Db } from '@/lib/db';
+import { alerts, authChallenges, portfolioSnapshots, profiles, trades, wallets, type Db } from '@/lib/db';
 import { buildChallengeMessage, normalizeWalletAddress, verifyWalletSignature, type WalletKind } from './signature.ts';
 
 const CHALLENGE_TTL_MS = 10 * 60_000;
 
 export class AuthError extends Error {
   constructor(
-    public code: 'invalid_address' | 'invalid_challenge' | 'invalid_signature' | 'wallet_taken' | 'not_found' | 'last_wallet',
+    public code: 'invalid_address' | 'invalid_challenge' | 'invalid_signature' | 'not_found' | 'last_wallet',
     message: string,
     public status = 400,
   ) {
@@ -60,9 +60,10 @@ async function consumeChallenge(db: Db, nonce: string, signature: string): Promi
 /**
  * Signs in with a signed challenge.
  * - No current session: returns the profile owning this wallet, creating one if needed.
- * - With a session: links the wallet to the current profile as verified.
+ * - With a session: links the wallet to the current profile as verified. If the wallet already belongs to another
+ *   profile, nothing changes and `conflictWith` names it: the user picks which profile to keep (mergeProfiles).
  */
-export async function verifyAndSignIn(db: Db, nonce: string, signature: string, currentProfileId: string | null): Promise<string> {
+export async function verifyAndSignIn(db: Db, nonce: string, signature: string, currentProfileId: string | null): Promise<{ profileId: string; conflictWith?: string }> {
   const { kind, address } = await consumeChallenge(db, nonce, signature);
 
   return db.transaction(async (tx) => {
@@ -72,22 +73,51 @@ export async function verifyAndSignIn(db: Db, nonce: string, signature: string, 
       .where(and(eq(wallets.kind, kind), eq(wallets.address, address), eq(wallets.verified, true)));
 
     if (!currentProfileId) {
-      if (owner) return owner.profileId;
+      if (owner) return { profileId: owner.profileId };
       const [p] = await tx.insert(profiles).values({}).returning({ id: profiles.id });
       await tx.insert(wallets).values({ profileId: p!.id, kind, address, verified: true });
-      return p!.id;
+      return { profileId: p!.id };
     }
 
-    if (owner && owner.profileId !== currentProfileId) {
-      throw new AuthError('wallet_taken', 'This wallet is already linked to another account.', 409);
-    }
+    if (owner && owner.profileId !== currentProfileId) return { profileId: currentProfileId, conflictWith: owner.profileId };
     if (!owner) {
       await tx
         .insert(wallets)
         .values({ profileId: currentProfileId, kind, address, verified: true })
         .onConflictDoUpdate({ target: [wallets.profileId, wallets.kind, wallets.address], set: { verified: true } });
     }
-    return currentProfileId;
+    return { profileId: currentProfileId };
+  });
+}
+
+/**
+ * Folds `dropId` into `keepId`: its wallets (verified ones stay verified), trades and alerts move over, and the
+ * profile is deleted. Its portfolio history is dropped (two value series can't be added up after the fact).
+ */
+export async function mergeProfiles(db: Db, keepId: string, dropId: string): Promise<void> {
+  if (keepId === dropId) return;
+  await db.transaction(async (tx) => {
+    const keep = await tx.select().from(wallets).where(eq(wallets.profileId, keepId));
+    const drop = await tx.select().from(wallets).where(eq(wallets.profileId, dropId));
+    for (const w of drop) {
+      const dup = keep.find((k) => k.kind === w.kind && k.address === w.address);
+      if (!dup) {
+        await tx.update(wallets).set({ profileId: keepId }).where(eq(wallets.id, w.id));
+        continue;
+      }
+      // Same address on both: keep one row, verified if either was, with whichever label exists.
+      await tx.delete(wallets).where(eq(wallets.id, w.id));
+      if ((w.verified && !dup.verified) || (w.label && !dup.label)) {
+        await tx
+          .update(wallets)
+          .set({ verified: dup.verified || w.verified, label: dup.label ?? w.label })
+          .where(eq(wallets.id, dup.id));
+      }
+    }
+    await tx.update(trades).set({ profileId: keepId }).where(eq(trades.profileId, dropId));
+    await tx.update(alerts).set({ profileId: keepId }).where(eq(alerts.profileId, dropId));
+    await tx.delete(portfolioSnapshots).where(eq(portfolioSnapshots.profileId, dropId));
+    await tx.delete(profiles).where(eq(profiles.id, dropId));
   });
 }
 
