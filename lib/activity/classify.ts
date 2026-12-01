@@ -83,20 +83,31 @@ export const VENUES: Record<string, string> = {
   '0x5e325eda8064b456f4781070c0738d849c824258': 'Uniswap',
   '0x2626664c2603336e57b271c5c0b26f421741e481': 'Uniswap',
   '0xd6145b2d3f379919e8cdeda7b97e37c4b2ca9c40': 'Uniswap',
+  // Uniswap SwapRouter02 and V2 router
+  '0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45': 'Uniswap',
+  '0x7a250d5630b4cf539739df2c5dacb4c659f2488d': 'Uniswap',
   // Aerodrome (Base)
   '0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43': 'Aerodrome',
   '0x6cb442acf35158d5eda88fe602221b67b400be3e': 'Aerodrome',
+  // Velodrome (Optimism)
+  '0xa062ae8a9c5e11aaa026fc2670b0d65ccc8b2858': 'Velodrome',
   // PancakeSwap
+  '0x10ed43c718714eb63d5aa57b78b54704e256024e': 'PancakeSwap',
   '0x13f4ea83d0bd40e75c8222255bc855a974568dd4': 'PancakeSwap',
   '0x1b81d678ffb9c0263b24a97847620c99d213eb14': 'PancakeSwap',
   '0x1a0a18ac4becddbd6389559687d1a73d8927e416': 'PancakeSwap',
   // Aggregators
   '0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae': 'LI.FI',
   '0x111111125421ca6dc452d289314280a0f8842a65': '1inch',
+  '0x1111111254eeb25477b68fb85ed929f73a960582': '1inch',
   '0x6131b5fae19ea4f9d964eac0408e4408b66337b5': 'KyberSwap',
   '0x6a000f20005980200259b80c5102003040001068': 'ParaSwap',
+  '0xdef171fe48cf0115b1d80b88dc8eab59176fee57': 'ParaSwap',
   '0x19ceead7105607cd444f5ad10dd51356436095a1': 'Odos',
   '0xcf5540fffcdc3d510b18bfca6d2b9987b0772559': 'Odos',
+  '0x0d05a7d3448512b78fa8a9e46c4872c88c4a0d05': 'Odos',
+  '0x6352a56caadc4f1e25cd6c75970fa768a3304e64': 'OpenOcean',
+  '0xbbbbbbb520d69a9775e85b458c58c648259fad5f': 'Bebop',
   '0x9008d19f58aabd9ed0d60971565aa8510560ab41': 'CoW Swap',
   '0xdef1c0ded9bec7f1a1670819833240f027b25eff': '0x',
 };
