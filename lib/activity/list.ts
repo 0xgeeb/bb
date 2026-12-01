@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { ChainKey } from '@/lib/core';
 import { tokens, trades, walletActivity, wallets, type Db } from '@/lib/db';
+import { VENUES } from './classify';
 
 export interface ActivityItem {
   id: string;
@@ -31,6 +32,7 @@ export interface ActivityItem {
 export async function listActivity(db: Db, profileId: string, limit = 100): Promise<ActivityItem[]> {
   const ws = await db.select({ id: wallets.id, address: wallets.address, label: wallets.label }).from(wallets).where(eq(wallets.profileId, profileId));
   const walletById = new Map(ws.map((w) => [w.id, w]));
+  const walletByAddress = new Map(ws.map((w) => [w.address.toLowerCase(), w]));
 
   const bb = await db
     .select({ t: trades, symbol: tokens.symbol, issuer: tokens.issuer })
@@ -64,7 +66,7 @@ export async function listActivity(db: Db, profileId: string, limit = 100): Prom
     usd: t.usd,
     usdEstimated: false,
     venue: t.tool,
-    walletLabel: null,
+    walletLabel: walletByAddress.get((t.side === 'buy' ? t.toAddress : t.fromAddress).toLowerCase())?.label ?? null,
     walletAddress: t.side === 'buy' ? t.toAddress : t.fromAddress,
     txHash: t.txHash,
     status: t.status as ActivityItem['status'],
@@ -90,7 +92,8 @@ export async function listActivity(db: Db, profileId: string, limit = 100): Prom
       shares: a.shares,
       usd: a.usd,
       usdEstimated: a.usdSource === 'reference',
-      venue: a.venue,
+      // Routers added to VENUES after a row was saved are recognized too.
+      venue: a.venue ?? (a.txTo ? (VENUES[a.txTo] ?? null) : null),
       walletLabel: w?.label ?? null,
       walletAddress: w?.address ?? '',
       txHash: a.txHash,

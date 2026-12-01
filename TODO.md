@@ -49,7 +49,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [ ] Solana activity via Helius parsed transactions.
 - [ ] Exact USD for ETH-paid trades (read the ETH leg from traces or the WETH unwrap) instead of the reference-price estimate.
 - [ ] Recognize more swap apps (`VENUES` in `lib/activity/classify.ts`).
-- [ ] Show the venue (app/router) and the wallet on each activity entry.
+- [x] Show the venue (app/router) and the wallet on each activity entry. Also added the Base Universal Router your Uniswap buy went through; routers added later now apply to rows already saved.
 
 ## Bugs and fixes
 

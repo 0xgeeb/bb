@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import type { ActivityItem } from '@/lib/activity/list';
-import { api } from '@/lib/api';
+import { api, shortAddress } from '@/lib/api';
 import { chainName, issuerColor } from '@/lib/display';
 import { fmtShares, fmtUsd } from '@/lib/format';
 import { txExplorerUrl } from '@/lib/market/explorer';
@@ -66,6 +66,9 @@ export default function ActivityPage() {
                     <div className="text-xs text-muted">
                       {when(t.ts)}. {t.fromChain === t.chain ? chainName(t.chain) : `${chainName(t.fromChain)} to ${chainName(t.chain)}`}
                       {t.source === 'bb' ? (t.venue ? ` via bb (${t.venue})` : ' via bb') : t.venue ? ` on ${t.venue}` : t.kind === 'buy' || t.kind === 'sell' ? ' in another app' : ''}
+                      {t.walletAddress && (
+                        <span title={t.walletAddress}>. {t.walletLabel ? `${t.walletLabel} (${shortAddress(t.walletAddress)})` : shortAddress(t.walletAddress)}</span>
+                      )}
                     </div>
                   </div>
                 </div>

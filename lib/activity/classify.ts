@@ -82,6 +82,7 @@ export const VENUES: Record<string, string> = {
   '0x851116d9223fabed8e56c0e6b8ad0c31d98b3507': 'Uniswap',
   '0x5e325eda8064b456f4781070c0738d849c824258': 'Uniswap',
   '0x2626664c2603336e57b271c5c0b26f421741e481': 'Uniswap',
+  '0xd6145b2d3f379919e8cdeda7b97e37c4b2ca9c40': 'Uniswap',
   // Aerodrome (Base)
   '0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43': 'Aerodrome',
   '0x6cb442acf35158d5eda88fe602221b67b400be3e': 'Aerodrome',
