@@ -1,8 +1,7 @@
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
-import { createPublicClient, getAddress, http, isAddress, type Hex } from 'viem';
-import { mainnet } from 'viem/chains';
-import { rpcUrl } from '@/lib/core';
+import { createPublicClient, getAddress, http, isAddress, recoverMessageAddress, type Hex, type PublicClient } from 'viem';
+import { CHAINS, rpcUrl, type ChainKey } from '@/lib/core';
 
 export type WalletKind = 'evm' | 'solana';
 
@@ -47,18 +46,42 @@ export function buildChallengeMessage(c: ChallengeInput): string {
   ].join('\n');
 }
 
-let evmClient: ReturnType<typeof createPublicClient> | undefined;
+const clients = new Map<ChainKey, PublicClient>();
+function client(chain: ChainKey): PublicClient {
+  let c = clients.get(chain);
+  if (!c) {
+    c = createPublicClient({ transport: http(rpcUrl(chain), { retryCount: 1, timeout: 10_000 }) }) as PublicClient;
+    clients.set(chain, c);
+  }
+  return c;
+}
+
+/** Contract wallets are checked on Ethereum first, then on every other EVM chain bb supports (a Safe often lives on one L2 only). */
+const EVM_CHAINS = (Object.keys(CHAINS) as ChainKey[]).filter((c) => CHAINS[c].kind === 'evm');
+
+async function verifyEvm(address: Hex, message: string, signature: Hex): Promise<boolean> {
+  // Ordinary wallet: the signature recovers to the address, no network needed.
+  try {
+    if ((await recoverMessageAddress({ message, signature })) === address) return true;
+  } catch {
+    // not a plain 65-byte signature: a contract wallet's
+  }
+  // Contract wallet (ERC-1271), or one not deployed yet (ERC-6492, verifiable on any chain).
+  const check = (chain: ChainKey) => client(chain).verifyMessage({ address, message, signature }).catch(() => false);
+  if (await check('ethereum')) return true;
+  const rest = await Promise.all(EVM_CHAINS.filter((c) => c !== 'ethereum').map(check));
+  return rest.some(Boolean);
+}
 
 /**
  * Verifies a signature over `message`.
- * - EVM: hex signature; supports EOAs plus smart-contract wallets (ERC-1271 / ERC-6492) via an Ethereum RPC.
+ * - EVM: hex signature; EOAs locally, smart-contract wallets (ERC-1271 / ERC-6492) on whichever supported chain they're deployed on.
  * - Solana: base58 ed25519 signature.
  */
 export async function verifyWalletSignature(kind: WalletKind, address: string, message: string, signature: string): Promise<boolean> {
   try {
     if (kind === 'evm') {
-      evmClient ??= createPublicClient({ chain: mainnet, transport: http(rpcUrl('ethereum')) });
-      return await evmClient.verifyMessage({ address: getAddress(address), message, signature: signature as Hex });
+      return await verifyEvm(getAddress(address), message, signature as Hex);
     }
     const sig = bs58.decode(signature);
     const pub = bs58.decode(address);

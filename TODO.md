@@ -64,6 +64,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [x] **Outside trade in activity.** A stock buy made on Base outside bb showed up on the activity page.
 - [ ] **A real trade.** Routing and quotes are tested live, but nothing has been signed and sent. Do one small buy (~$5) and one sell on EVM, Solana, and one cross-chain route, then check the trade settles, the activity entry, and the portfolio update.
 - [ ] **Smart-contract wallets** (Safe, Coinbase Smart Wallet) for sign-in and approvals.
+  - [x] Sign-in now checks contract-wallet signatures (ERC-1271/6492) on every supported EVM chain, not just Ethereum, so a Safe that only exists on Base or Arbitrum can sign in. Ordinary wallets are checked locally with no RPC call. Still needs a try with a real Safe and Coinbase Smart Wallet.
 
 ## Keys and infrastructure
 
