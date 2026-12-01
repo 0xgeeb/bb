@@ -73,6 +73,40 @@ export async function fetchXStocks(): Promise<XStocksToken[]> {
   return out;
 }
 
+// ---------------------------------------------------------------- Coinbase (Base)
+
+const COINBASE_API = 'https://api.coinbase.com/v1/tokenized-stocks';
+
+interface CoinbaseStock {
+  contract_address: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+  isin: string | null;
+  icon_url: string | null;
+}
+
+/** Coinbase's own list of every tokenized stock it issues on Base (public, no key). */
+export async function fetchCoinbaseStocks(): Promise<CoinbaseStock[]> {
+  const out: CoinbaseStock[] = [];
+  let pageToken: string | undefined;
+  for (let page = 0; page < 100; page++) {
+    const res = await fetchJson<{ tokens: CoinbaseStock[]; next_page_token?: string }>(
+      `${COINBASE_API}${pageToken ? `?page_token=${encodeURIComponent(pageToken)}` : ''}`,
+      { timeoutMs: 30_000 },
+    );
+    out.push(...res.tokens);
+    if (!res.next_page_token || !res.tokens.length) break;
+    pageToken = res.next_page_token;
+  }
+  return out;
+}
+
+/** Underlying ticker from a Coinbase symbol: NVDAc → NVDA. */
+export function coinbaseUnderlying(symbol: string): string {
+  return normalizeTicker(symbol.replace(/c$/, ''));
+}
+
 // ---------------------------------------------------------------- DexScreener
 
 export interface DexPair {

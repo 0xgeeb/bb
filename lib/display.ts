@@ -13,6 +13,7 @@ export const ISSUER_COLORS: Record<IssuerKey, string> = {
   ondo: '#00939c',
   robinhood: '#b07500',
   bstocks: '#7c4ddb',
+  coinbase: '#0a7aa8',
   dinari: '#d43f6c',
 };
 

@@ -72,19 +72,28 @@ interface DexTokenPair {
 
 const uiMultiplierAbi = parseAbi(['function uiMultiplier() view returns (uint256)']);
 
+const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11' as const;
+
+/** uiMultiplier() for every ui_multiplier token on a chain, read in multicall batches (one RPC call per 200 tokens). */
 export async function evmMultipliers(chain: ChainKey, tokens: ActiveToken[]): Promise<Map<number, number>> {
   const wanted = tokens.filter((t) => t.shareModel === 'ui_multiplier');
   const out = new Map<number, number>();
   if (!wanted.length) return out;
   const client = evmClient(chain);
-  for (const batch of chunk(wanted, 100)) {
-    const res = await Promise.allSettled(
-      batch.map((t) => client.readContract({ address: getAddress(t.address), abi: uiMultiplierAbi, functionName: 'uiMultiplier' })),
-    );
-    res.forEach((r, i) => {
-      if (r.status === 'fulfilled') out.set(batch[i]!.id, parseWadMultiplier(r.value));
-    });
-  }
+  await throttled(
+    chunk(wanted, 200),
+    async (batch) => {
+      const res = await client.multicall({
+        multicallAddress: MULTICALL3,
+        allowFailure: true,
+        contracts: batch.map((t) => ({ address: getAddress(t.address), abi: uiMultiplierAbi, functionName: 'uiMultiplier' as const })),
+      });
+      res.forEach((r, i) => {
+        if (r.status === 'success') out.set(batch[i]!.id, parseWadMultiplier(r.result as bigint));
+      });
+    },
+    { concurrency: 2 },
+  );
   return out;
 }
 

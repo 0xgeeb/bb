@@ -1,4 +1,4 @@
-import { and, eq, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, lt, sql } from 'drizzle-orm';
 import { registryRuns, tokens, underlyings, type Db } from '@/lib/db';
 import { chunk } from '@/lib/core';
 import type { SyncResult } from './sync.ts';
@@ -53,6 +53,18 @@ export async function persistRegistry(db: Db, result: SyncResult): Promise<{ und
   });
 }
 
-export async function recordRun(db: Db, startedAt: Date, stats: unknown, errors: string[]) {
-  await db.insert(registryRuns).values({ startedAt, finishedAt: new Date(), stats, errors });
+export async function recordRun(db: Db, startedAt: Date, stats: unknown, errors: string[], slice?: { index: number; of: number }) {
+  await db.insert(registryRuns).values({ startedAt, finishedAt: new Date(), stats, errors, sliceIndex: slice?.index ?? null, sliceOf: slice?.of ?? null });
+}
+
+/** The most recent finished registry run, and the most recent one that covered a discovery slice. */
+export async function lastRuns(db: Db) {
+  const [last] = await db.select({ finishedAt: registryRuns.finishedAt }).from(registryRuns).where(isNotNull(registryRuns.finishedAt)).orderBy(desc(registryRuns.finishedAt)).limit(1);
+  const [sliced] = await db
+    .select({ index: registryRuns.sliceIndex, of: registryRuns.sliceOf })
+    .from(registryRuns)
+    .where(and(isNotNull(registryRuns.finishedAt), isNotNull(registryRuns.sliceIndex)))
+    .orderBy(desc(registryRuns.finishedAt))
+    .limit(1);
+  return { lastFinishedAt: last?.finishedAt ?? null, lastSlice: sliced ? { index: sliced.index!, of: sliced.of! } : null };
 }

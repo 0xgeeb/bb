@@ -3,7 +3,9 @@ import { ANCHORS, SEEDS, type Anchor } from './anchors.ts';
 import { erc20Meta, fingerprint, mintsByAuthority } from './onchain.ts';
 import {
   candidatesFromPairs,
+  coinbaseUnderlying,
   dexscreenerSearch,
+  fetchCoinbaseStocks,
   fetchXStocks,
   jupiterSearch,
   jupiterTokensByMint,
@@ -104,6 +106,32 @@ export async function collectRegistry(opts: SyncOptions = {}): Promise<SyncResul
     log(`xstocks: ${xs.length} deployments`);
   } catch (e) {
     errors.push(`xstocks: ${msg(e)}`);
+  }
+
+  // 2b. Coinbase official list (Base). Tokens use the same uiMultiplier() share ratio as Robinhood and bStocks.
+  try {
+    const cb = await fetchCoinbaseStocks();
+    for (const t of cb) {
+      const underlying = coinbaseUnderlying(t.symbol);
+      if (!inScope(underlying)) continue;
+      addUnderlying({ symbol: underlying, name: t.name, isin: t.isin, exchange: null, logo: t.icon_url });
+      addToken({
+        underlying,
+        issuer: 'coinbase',
+        chain: 'base',
+        address: t.contract_address,
+        symbol: t.symbol,
+        name: t.name,
+        decimals: t.decimals,
+        shareModel: 'ui_multiplier',
+        trust: 'official',
+        source: 'api.coinbase.com',
+        fingerprint: null,
+      });
+    }
+    log(`coinbase: ${cb.length} tokens`);
+  } catch (e) {
+    errors.push(`coinbase: ${msg(e)}`);
   }
 
   // Verifies an EVM candidate against its issuer anchor and adds it.

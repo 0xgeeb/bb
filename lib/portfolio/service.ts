@@ -10,6 +10,8 @@ export interface PortfolioResult extends Portfolio {
   scannedAt: string | null;
   /** A background rescan is running; refetch shortly for fresher balances. */
   refreshing: boolean;
+  /** Some wallets have never been scanned: positions are still filling in. */
+  firstScan: boolean;
   /** Chains that failed on the last scan (balances shown may be stale). */
   scanErrors: { walletId: number; chain: string; error: string }[];
 }
@@ -31,15 +33,15 @@ export function scanProfile(db: Db, profileId: string): Promise<ScanReport> {
 
 /**
  * Portfolio for a profile (stale-while-revalidate):
- * - wallets never scanned: scan first, then answer
- * - balances older than maxAgeMs: answer from stored balances and rescan in the background
+ * - wallets never scanned or balances older than maxAgeMs: answer from stored balances right away
+ *   and scan in the background (chains are saved as they finish, so polling fills positions in)
  * - force: always rescan first
  */
 export async function getPortfolio(db: Db, profileId: string, opts: { maxAgeMs?: number; force?: boolean } = {}): Promise<PortfolioResult> {
   const maxAge = opts.maxAgeMs ?? DEFAULT_MAX_AGE_MS;
   const ws = await db.select({ id: wallets.id }).from(wallets).where(eq(wallets.profileId, profileId));
   const walletIds = ws.map((w) => w.id);
-  if (!walletIds.length) return { value: 0, dayChange: null, dayChangePct: null, positions: [], scannedAt: null, refreshing: false, scanErrors: [] };
+  if (!walletIds.length) return { value: 0, dayChange: null, dayChangePct: null, positions: [], scannedAt: null, refreshing: false, firstScan: false, scanErrors: [] };
 
   let scans = await db.select().from(walletScans).where(inArray(walletScans.walletId, walletIds));
   const scannedWallets = new Set(scans.map((s) => s.walletId));
@@ -47,10 +49,10 @@ export async function getPortfolio(db: Db, profileId: string, opts: { maxAgeMs?:
   const oldest = scans.length ? Math.min(...scans.map((s) => s.scannedAt.getTime())) : 0;
 
   let refreshing = false;
-  if (opts.force || neverScanned) {
+  if (opts.force) {
     await scanProfile(db, profileId);
     scans = await db.select().from(walletScans).where(inArray(walletScans.walletId, walletIds));
-  } else if (Date.now() - oldest > maxAge || inflight.has(profileId)) {
+  } else if (neverScanned || Date.now() - oldest > maxAge || inflight.has(profileId)) {
     refreshing = true;
     scanProfile(db, profileId).catch((e) => console.error('background scan failed', e));
   }
@@ -72,6 +74,7 @@ export async function getPortfolio(db: Db, profileId: string, opts: { maxAgeMs?:
     ...portfolio,
     scannedAt: okTimes.length ? new Date(Math.min(...okTimes)).toISOString() : null,
     refreshing,
+    firstScan: !opts.force && neverScanned,
     scanErrors: scans.filter((s) => s.error).map((s) => ({ walletId: s.walletId, chain: s.chain, error: s.error! })),
   };
 }

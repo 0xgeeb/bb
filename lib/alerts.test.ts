@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
-import { alerts, createDb, profiles, referencePrices } from '@/lib/db';
+import { alerts, createDb, profiles, referencePrices, underlyings } from '@/lib/db';
 import { checkAlerts, createAlert, listAlerts, markAlertsSeen } from './alerts';
 
 const url = process.env.DATABASE_URL;
@@ -14,8 +14,9 @@ describe.skipIf(!url)('alerts (db)', () => {
   });
 
   it('fires only alerts whose condition is met', async () => {
-    const [ref] = await db.select().from(referencePrices).limit(1);
-    if (!ref) return; // needs at least one reference price (run the worker or `npm run prices`)
+    const ref = { symbol: 'TESTALRT', price: 100, source: 'test' };
+    await db.insert(underlyings).values({ symbol: ref.symbol, name: 'Alert test' }).onConflictDoNothing();
+    await db.insert(referencePrices).values(ref).onConflictDoUpdate({ target: referencePrices.symbol, set: { price: ref.price } });
     const [p] = await db.insert(profiles).values({}).returning();
     profileId = p!.id;
     const hit = await createAlert(db, profileId, ref.symbol, 'above', ref.price * 0.5);

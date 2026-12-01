@@ -4,7 +4,7 @@
  * unknown fields stay null rather than guessed.
  */
 
-export const ISSUER_KEYS = ['xstocks', 'ondo', 'robinhood', 'bstocks', 'dinari'] as const;
+export const ISSUER_KEYS = ['xstocks', 'ondo', 'robinhood', 'bstocks', 'coinbase', 'dinari'] as const;
 export type IssuerKey = (typeof ISSUER_KEYS)[number];
 
 export interface Issuer {
@@ -78,6 +78,20 @@ export const ISSUERS: Record<IssuerKey, Issuer> = {
       redemption: 'Convertible 1:1 with the stock on Binance.',
       shareholderRights: null,
       sources: ['https://www.binance.com/en/support/announcement/detail/2c0c92ed15ac42d1b14bb1eac00d22bb'],
+    },
+  },
+  coinbase: {
+    key: 'coinbase',
+    name: 'Coinbase Tokenized Stocks',
+    suffix: 'c',
+    website: 'https://www.base.org/stocks',
+    badge: {
+      backing: 'A certificate from Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), backed by shares held at a regulated custodian.',
+      dividends: 'Reinvested after taxes and fees: the shares behind each token grow.',
+      splits: 'The shares behind each token adjust automatically.',
+      redemption: null,
+      shareholderRights: null,
+      sources: ['https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base', 'https://docs.base.org/sdks/tokenized-stocks/overview'],
     },
   },
   dinari: {

@@ -3,6 +3,7 @@
  *   npm run prices -- NVDA TSLA          tick and show those underlyings
  *   npm run prices -- --full NVDA        tick every active token first
  */
+import '@/lib/server/network';
 import { createDb } from '@/lib/db';
 import { listActiveTokens } from '@/lib/registry';
 import { PriceService } from './service.ts';

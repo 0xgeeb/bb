@@ -1,21 +1,25 @@
+# Host networking: the containers listen straight on localhost instead of going through
+# Docker's bridge network, which VPN firewalls (e.g. Mullvad) block. Both bind to 127.0.0.1 only.
 services:
   postgres:
     image: postgres:16-alpine
+    network_mode: host
+    command: ['postgres', '-p', '5433', '-c', 'listen_addresses=127.0.0.1']
     environment:
       POSTGRES_USER: bb
       POSTGRES_PASSWORD: bb
       POSTGRES_DB: bb
-    ports: ["5433:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U bb']
+      test: ['CMD-SHELL', 'pg_isready -U bb -h 127.0.0.1 -p 5433']
       interval: 2s
       retries: 15
   redis:
     image: redis:7-alpine
-    ports: ["6380:6379"]
+    network_mode: host
+    command: ['redis-server', '--port', '6380', '--bind', '127.0.0.1']
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      test: ['CMD', 'redis-cli', '-p', '6380', 'ping']
       interval: 2s
       retries: 15
 volumes:

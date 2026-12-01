@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { Skeleton } from './ui';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { fmtUsd } from '@/lib/format';
@@ -24,7 +25,7 @@ export function PortfolioChart() {
   const fmtTime = (t: number) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: range === '1w' ? 'numeric' : undefined });
 
   if (points.length < 2) {
-    return data ? <p className="text-xs text-muted">Your value chart fills in as bb records your portfolio every 15 minutes.</p> : null;
+    return data ? <p className="text-xs text-muted">Your value chart fills in as bb records your portfolio every 15 minutes.</p> : <Skeleton className="h-[180px] w-full" />;
   }
   return (
     <section className="space-y-3" aria-label="Portfolio value chart">

@@ -35,3 +35,19 @@ export function Notice({ tone = 'error', children, onDismiss }: { tone?: 'error'
     </div>
   );
 }
+
+/** Placeholder block for content that is still loading. Size it with className (height and width). */
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <span aria-hidden className={`block animate-pulse rounded-[3px] bg-line/40 ${className}`} />;
+}
+
+/** Placeholder rows for a list that is still loading. */
+export function SkeletonRows({ rows = 3, className = 'h-12' }: { rows?: number; className?: string }) {
+  return (
+    <div className="space-y-2" aria-busy="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} className={`w-full ${className}`} />
+      ))}
+    </div>
+  );
+}

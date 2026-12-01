@@ -1,14 +1,15 @@
 /**
  * Background worker:
- *  - registry sync every 6h (and on boot if the registry is empty)
+ *  - registry sync every 6h, one discovery slice per run; the slice and timing come from registry_runs, so restarts don't reset them
  *  - full price tick every 30m, hot price tick every 30s
  *  - rescan wallet balances older than 5m, so portfolios load from fresh data
  *  - check price alerts after every price tick; snapshot portfolio values every 15m
  */
+import '@/lib/server/network';
 import { Redis } from 'ioredis';
 import { count } from 'drizzle-orm';
 import { createDb, tokens } from '@/lib/db';
-import { collectRegistry, persistRegistry, recordRun } from '@/lib/registry';
+import { collectRegistry, lastRuns, persistRegistry, recordRun } from '@/lib/registry';
 import { PriceService } from '@/lib/prices';
 import { scanStaleWallets, snapshotAll } from '@/lib/portfolio';
 import { checkAlerts } from '@/lib/alerts';
@@ -25,15 +26,21 @@ const prices = new PriceService(db, redis);
 const log = (scope: string, m: unknown) => console.log(new Date().toISOString(), `[${scope}]`, m);
 
 const DISCOVERY_SLICES = 4; // full discovery coverage every 4 runs (24h)
-let registryRun = 0;
+const REGISTRY_CHECK_EVERY_MS = 10 * 60_000;
 
-async function syncRegistry() {
+/** Runs the next discovery slice if the last registry run finished more than 6h ago (or never). */
+async function syncRegistryIfDue() {
+  const { lastFinishedAt, lastSlice } = await lastRuns(db);
+  if (lastFinishedAt && Date.now() - lastFinishedAt.getTime() < REGISTRY_EVERY_MS) return { skipped: true };
+  const next = lastSlice && lastSlice.of === DISCOVERY_SLICES ? (lastSlice.index + 1) % DISCOVERY_SLICES : 0;
+  const slice = { index: next, of: DISCOVERY_SLICES };
   const startedAt = new Date();
-  const slice = { index: registryRun++ % DISCOVERY_SLICES, of: DISCOVERY_SLICES };
   const result = await collectRegistry({ slice, log: (m) => log('registry', m) });
+  // Nothing collected means the sources were unreachable: don't record the slice as done, retry at the next check.
+  if (!result.tokens.length) throw new Error(`no tokens collected (${result.errors.slice(0, 3).join('; ')})`);
   const stats = await persistRegistry(db, result);
-  await recordRun(db, startedAt, { ...stats, rejected: result.rejected.length }, result.errors);
-  log('registry', { ...stats, errors: result.errors.length });
+  await recordRun(db, startedAt, { ...stats, rejected: result.rejected.length }, result.errors, slice);
+  return { slice: `${slice.index}/${slice.of}`, ...stats, errors: result.errors.length };
 }
 
 /** Runs fn every `ms`, never overlapping with itself. */
@@ -45,6 +52,7 @@ function every(name: string, ms: number, fn: () => Promise<unknown>) {
     const t0 = Date.now();
     try {
       const r = await fn();
+      if (r && typeof r === 'object' && 'skipped' in r) return;
       log(name, { ...(typeof r === 'object' ? r : {}), ms: Date.now() - t0 });
     } catch (e) {
       log(name, `failed: ${e instanceof Error ? e.message : e}`);
@@ -57,10 +65,11 @@ function every(name: string, ms: number, fn: () => Promise<unknown>) {
 }
 
 const [row] = await db.select({ n: count() }).from(tokens);
-if (!row?.n) await syncRegistry();
+const runRegistry = every('registry', REGISTRY_CHECK_EVERY_MS, syncRegistryIfDue);
+// An empty registry has nothing to price, so wait for it; otherwise sync in the background.
+if (!row?.n) await runRegistry();
+else void runRegistry();
 await prices.init();
-
-every('registry', REGISTRY_EVERY_MS, syncRegistry);
 await every('prices:full', FULL_PRICE_EVERY_MS, () => prices.tick({ full: true }))();
 every('prices:hot', HOT_PRICE_EVERY_MS, async () => ({ ...(await prices.tick()), alertsFired: await checkAlerts(db) }));
 await every('snapshots', SNAPSHOT_EVERY_MS, async () => ({ profiles: await snapshotAll(db) }))();

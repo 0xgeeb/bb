@@ -63,11 +63,11 @@ export async function scanWallets(db: Db, ws: ScanWallet[]): Promise<ScanReport>
     );
   }
 
-  const results = await Promise.all(jobs);
   const report: ScanReport = { scanned: ws.length, holdings: 0, errors: [] };
 
-  await db.transaction(async (tx) => {
-    for (const r of results) {
+  // Save each chain as soon as it's read, so a portfolio being polled fills in chain by chain.
+  const save = (r: ChainResult) =>
+    db.transaction(async (tx) => {
       const now = new Date();
       for (const walletId of r.walletIds) {
         await tx
@@ -76,7 +76,7 @@ export async function scanWallets(db: Db, ws: ScanWallet[]): Promise<ScanReport>
           .onConflictDoUpdate({ target: [walletScans.walletId, walletScans.chain], set: { scannedAt: now, error: r.error } });
         if (r.error) report.errors.push({ walletId, chain: r.chain, error: r.error });
       }
-      if (!r.holdings) continue;
+      if (!r.holdings) return;
 
       const chainTokenIds = tx.select({ id: tokens.id }).from(tokens).where(eq(tokens.chain, r.chain));
       await tx.delete(walletBalances).where(and(inArray(walletBalances.walletId, r.walletIds), inArray(walletBalances.tokenId, chainTokenIds)));
@@ -87,8 +87,9 @@ export async function scanWallets(db: Db, ws: ScanWallet[]): Promise<ScanReport>
       });
       if (rows.length) await tx.insert(walletBalances).values(rows);
       report.holdings += rows.length;
-    }
-  });
+    });
+
+  await Promise.all(jobs.map((j) => j.then(save)));
   return report;
 }
 

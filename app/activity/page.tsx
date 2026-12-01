@@ -10,6 +10,7 @@ import { fmtShares, fmtUsd } from '@/lib/format';
 import { txExplorerUrl } from '@/lib/market/explorer';
 import { useProfile } from '@/lib/useProfile';
 import { useAlerts } from '@/components/AlertsBox';
+import { SkeletonRows } from '@/components/ui';
 
 interface Trade {
   id: string;
@@ -55,7 +56,7 @@ export default function ActivityPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-medium">Trades</h2>
         {!trades ? (
-          <p className="text-muted">Loading…</p>
+          <SkeletonRows rows={3} className="h-14" />
         ) : trades.length === 0 ? (
           <p className="text-muted">Trades you make in bb show up here. Find a stock with the search bar to make your first one.</p>
         ) : (
@@ -90,7 +91,9 @@ export default function ActivityPage() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-medium">Price alerts</h2>
-        {!alerts?.length ? (
+        {!alerts ? (
+          <SkeletonRows rows={2} className="h-5" />
+        ) : !alerts.length ? (
           <p className="text-muted">Set alerts from any stock page.</p>
         ) : (
           <ul className="space-y-2 text-sm">

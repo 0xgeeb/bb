@@ -116,6 +116,9 @@ export const registryRuns = pgTable('registry_runs', {
   finishedAt: timestamp('finished_at', { withTimezone: true }),
   stats: jsonb('stats'),
   errors: jsonb('errors'),
+  /** Discovery slice this run covered (e.g. 2 of 4); null for full or no-discovery runs. */
+  sliceIndex: integer('slice_index'),
+  sliceOf: integer('slice_of'),
 });
 
 // ------------------------------------------------------------------ profiles & wallets

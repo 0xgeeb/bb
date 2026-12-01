@@ -6,7 +6,7 @@ import { useAppKit } from '@reown/appkit/react';
 import { api, detectKind, explorerUrl, shortAddress, type Wallet, type WalletKind } from '@/lib/api';
 import { useRefreshProfile } from '@/lib/useProfile';
 import { useWalletAuth } from '@/lib/useWalletAuth';
-import { Button, ChainTag, Notice } from '@/components/ui';
+import { Button, ChainTag, Notice, SkeletonRows } from '@/components/ui';
 import { useAdvanced } from '@/lib/useAdvanced';
 
 export default function WalletsPage() {
@@ -20,7 +20,17 @@ export default function WalletsPage() {
     router.replace('/');
     return null;
   }
-  if (!profile) return <p className="text-muted">Loading wallets…</p>;
+  if (!profile) {
+    return (
+      <div className="space-y-12" aria-busy="true">
+        <header className="space-y-3">
+          <h1 className="font-serif text-5xl tracking-tight">Wallets</h1>
+          <p className="max-w-prose text-muted">Every wallet here counts toward your portfolio. Connected wallets can sign in; watched addresses are read-only.</p>
+        </header>
+        <SkeletonRows rows={2} className="h-14" />
+      </div>
+    );
+  }
 
   const verified = profile.wallets.filter((w) => w.verified);
   const watched = profile.wallets.filter((w) => !w.verified);

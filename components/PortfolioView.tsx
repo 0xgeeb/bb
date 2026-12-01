@@ -6,28 +6,33 @@ import type { Position } from '@/lib/portfolio/positions';
 import { chainName, issuerColor } from '@/lib/display';
 import { fmtAgo, fmtPct, fmtShares, fmtUsd, fmtUsdSigned } from '@/lib/format';
 import { usePortfolio } from '@/lib/usePortfolio';
-import { Button, Notice } from './ui';
+import { Button, Notice, Skeleton, SkeletonRows } from './ui';
 import { PortfolioChart } from './PortfolioChart';
 import { useAdvanced } from '@/lib/useAdvanced';
 import { tokenExplorerUrl } from '@/lib/market/explorer';
 
-export function PortfolioView({ walletCount }: { walletCount: number }) {
+/** `walletCount` is null while the profile is still loading. */
+export function PortfolioView({ walletCount }: { walletCount: number | null }) {
   const { data, isPending, error, refresh, forcing } = usePortfolio(true);
+  const wallets = walletCount == null ? 'your wallets' : `${walletCount} ${walletCount === 1 ? 'wallet' : 'wallets'}`;
 
   if (isPending) {
     return (
-      <section className="space-y-3" aria-busy="true">
-        <h1 className="sr-only">Portfolio</h1>
-        <p className="font-serif text-6xl text-muted/40">$—</p>
-        <p className="text-muted">
-          Reading {walletCount} {walletCount === 1 ? 'wallet' : 'wallets'} on 12 chains. The first scan can take a few seconds.
-        </p>
-      </section>
+      <div className="space-y-12" aria-busy="true">
+        <section className="space-y-3">
+          <h1 className="sr-only">Portfolio</h1>
+          <Skeleton className="h-[60px] w-64 sm:h-[72px]" />
+          <Skeleton className="h-4 w-40" />
+        </section>
+        <PortfolioChart />
+        <PositionsSkeleton />
+      </div>
     );
   }
   if (error || !data) return <Notice>{error instanceof Error ? error.message : 'Couldn’t load your portfolio.'}</Notice>;
 
   const up = (data.dayChange ?? 0) >= 0;
+  const filling = data.firstScan && data.refreshing;
 
   return (
     <div className="space-y-12">
@@ -40,7 +45,7 @@ export function PortfolioView({ walletCount }: { walletCount: number }) {
           </p>
         )}
         <div className="flex items-center gap-3 pt-2 text-xs text-muted">
-          <span>{data.refreshing || forcing ? 'Updating balances…' : `Balances updated ${fmtAgo(data.scannedAt)}`}</span>
+          <span>{filling ? `Reading ${wallets} on every chain…` : data.refreshing || forcing ? 'Updating balances…' : `Balances updated ${fmtAgo(data.scannedAt)}`}</span>
           <Button variant="quiet" className="text-xs" onClick={refresh} disabled={forcing}>
             Refresh
           </Button>
@@ -55,11 +60,13 @@ export function PortfolioView({ walletCount }: { walletCount: number }) {
         </Notice>
       )}
 
-      {data.positions.length === 0 ? (
+      {data.positions.length === 0 && filling ? (
+        <PositionsSkeleton />
+      ) : data.positions.length === 0 ? (
         <section className="space-y-3 border-t border-line pt-8">
           <h2 className="text-xl font-medium">No tokenized stocks found</h2>
           <p className="max-w-prose text-muted">
-            None of your {walletCount} {walletCount === 1 ? 'wallet holds' : 'wallets hold'} xStocks, Ondo, Robinhood or bStocks tokens. Add the wallet that does, or watch any address to see its holdings.
+            None of {walletCount == null ? 'your wallets hold' : `your ${walletCount} ${walletCount === 1 ? 'wallet holds' : 'wallets hold'}`} xStocks, Ondo, Robinhood, Coinbase or bStocks tokens. Add the wallet that does, or watch any address to see its holdings.
           </p>
           <Link href="/wallets" className="inline-block text-sm text-cobalt hover:underline">
             Add a wallet
@@ -76,9 +83,24 @@ export function PortfolioView({ walletCount }: { walletCount: number }) {
               <PositionRow key={p.symbol} p={p} />
             ))}
           </ul>
+          {filling && <p className="pt-3 text-xs text-muted">Still reading some chains. More positions may appear.</p>}
         </section>
       )}
     </div>
+  );
+}
+
+function PositionsSkeleton() {
+  return (
+    <section aria-busy="true">
+      <div className="flex items-end justify-between border-b border-line pb-2 text-xs text-muted">
+        <h2 className="text-base font-medium text-ink">Stocks</h2>
+        <span>Value</span>
+      </div>
+      <div className="pt-3">
+        <SkeletonRows rows={4} className="h-14" />
+      </div>
+    </section>
   );
 }
 

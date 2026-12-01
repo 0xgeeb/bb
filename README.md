@@ -28,6 +28,8 @@ npm install
 npm run dev                   # starts Docker services, applies migrations, runs web (:3000) + worker
 ```
 
+Ctrl+C stops the web server, the worker and the Postgres/Redis containers (data is kept).
+
 `.env` at the repo root holds `DATABASE_URL`, `REDIS_URL`, `NEXT_PUBLIC_REOWN_PROJECT_ID`, `SESSION_SECRET`, `HELIUS_API_KEY` and optional per-chain `*_RPC_URL` overrides.
 
 Other scripts:
@@ -35,8 +37,9 @@ Other scripts:
 ```sh
 npm run registry:sync         # or: -- --tickers NVDA,TSLA --dry
 npm run prices -- NVDA TSLA   # one tick + premium table
-npm run dev:web               # web only, no worker
-npm test && npm run typecheck
+npm run dev:web               # web only, no worker (start services with `npm run services`)
+npm run services:stop         # stop Postgres/Redis
+npm test && npm run typecheck # tests use a separate `bb_test` database (or TEST_DATABASE_URL)
 ```
 
 ## Registry: how tokens get in

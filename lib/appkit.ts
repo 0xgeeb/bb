@@ -1,4 +1,5 @@
 import { cookieStorage, createStorage } from 'wagmi';
+import { baseAccount, coinbaseWallet } from 'wagmi/connectors';
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
 import { SolanaAdapter } from '@reown/appkit-adapter-solana/react';
 import {
@@ -29,6 +30,9 @@ export const wagmiAdapter = new WagmiAdapter({
   ssr: true,
   projectId,
   networks: evmNetworks,
+  // AppKit adds these two itself with Coinbase telemetry on (it posts to cca-lite.coinbase.com, which ad blockers
+  // and VPN DNS filters block, logging "AnalyticsSDKApiError: Failed to fetch"). Passing them here turns it off.
+  connectors: [baseAccount({ appName: 'bb', preference: { telemetry: false } }), coinbaseWallet({ appName: 'bb', preference: { options: 'all', telemetry: false } })],
 });
 
 export const solanaAdapter = new SolanaAdapter();

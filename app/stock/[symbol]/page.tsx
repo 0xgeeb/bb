@@ -10,7 +10,7 @@ import { fmtPct, fmtShares, fmtUsd, fmtUsdSigned } from '@/lib/format';
 import { useProfile } from '@/lib/useProfile';
 import { usePortfolio } from '@/lib/usePortfolio';
 import { PriceChart } from '@/components/PriceChart';
-import { Notice } from '@/components/ui';
+import { Notice, Skeleton, SkeletonRows } from '@/components/ui';
 import { TradePanel, type SellableHolding } from '@/components/TradePanel';
 import { CorporateActions } from '@/components/CorporateActions';
 import { AlertsBox } from '@/components/AlertsBox';
@@ -39,19 +39,17 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
     refetchInterval: 30_000,
   });
 
-  if (isPending) return <p className="text-muted">Loading {symbol}…</p>;
-  if (error) {
-    return error instanceof ApiError && error.status === 404 ? (
+  if (error instanceof ApiError && error.status === 404) {
+    return (
       <section className="space-y-3">
         <h1 className="font-serif text-5xl">{symbol}</h1>
         <p className="text-muted">No tokenized version of {symbol} is listed on any chain we track.</p>
       </section>
-    ) : (
-      <Notice>{error.message}</Notice>
     );
   }
 
-  const ref = stock.reference;
+  // Everything below renders right away; sections that need the stock detail show placeholders until it arrives.
+  const ref = stock?.reference;
   const dayPct = ref?.previousClose ? ref.price / ref.previousClose - 1 : null;
   const dayAbs = ref?.previousClose ? ref.price - ref.previousClose : null;
 
@@ -59,10 +57,10 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
     <div className="space-y-12">
       <header className="space-y-2">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-semibold">{stock.symbol}</h1>
-          <span className="text-muted">{stock.name}</span>
+          <h1 className="text-2xl font-semibold">{symbol}</h1>
+          {stock ? <span className="text-muted">{stock.name}</span> : isPending && <Skeleton className="h-4 w-40 self-center" />}
         </div>
-        <p className="font-serif text-6xl leading-none tracking-tight">{ref ? fmtUsd(ref.price) : '—'}</p>
+        {isPending ? <Skeleton className="h-[60px] w-56" /> : <p className="font-serif text-6xl leading-none tracking-tight">{ref ? fmtUsd(ref.price) : '—'}</p>}
         <p className="text-sm">
           {dayPct != null && (
             <span className={dayPct >= 0 ? 'text-gain' : 'text-loss'}>
@@ -73,60 +71,77 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
         </p>
       </header>
 
-      <PriceChart symbol={stock.symbol} />
+      {error && <Notice>{error.message}</Notice>}
 
-      <Trade symbol={stock.symbol} />
+      <PriceChart symbol={symbol} />
 
-      <YourPosition symbol={stock.symbol} />
+      <Trade symbol={symbol} />
 
-      <WrapperTable stock={stock} />
+      <YourPosition symbol={symbol} />
 
-      <CorporateActions symbol={stock.symbol} />
+      {stock ? (
+        <WrapperTable stock={stock} />
+      ) : (
+        isPending && (
+          <section className="space-y-4" aria-busy="true">
+            <h2 className="text-xl font-medium">Where it trades on-chain</h2>
+            <SkeletonRows rows={4} className="h-12" />
+          </section>
+        )
+      )}
+
+      <CorporateActions symbol={symbol} />
 
       <SignedIn>
-        <AlertsBox symbol={stock.symbol} price={ref?.price ?? null} />
+        <AlertsBox symbol={symbol} price={ref?.price ?? null} />
       </SignedIn>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-medium">What each token gives you</h2>
-        <p className="max-w-prose text-sm text-muted">None of these tokens are the share itself. They differ in what backs them, how dividends reach you, and what you can redeem.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {stock.issuers.map((i) => (
-            <article key={i.key} className="space-y-3 rounded-[3px] bg-surface p-4 ring-1 ring-line">
-              <h3 className="flex items-center gap-2 font-medium">
-                <span className="size-2.5 rounded-full" style={{ background: issuerColor(i.key) }} aria-hidden />
-                {i.name}
-              </h3>
-              <dl className="space-y-2 text-sm">
-                {(
-                  [
-                    ['Backing', i.badge.backing],
-                    ['Dividends', i.badge.dividends],
-                    ['Splits', i.badge.splits],
-                    ['Redemption', i.badge.redemption],
-                    ['Shareholder rights', i.badge.shareholderRights],
-                  ] as const
-                )
-                  .filter(([, v]) => v)
-                  .map(([k, v]) => (
-                    <div key={k}>
-                      <dt className="text-xs text-muted">{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-              </dl>
-              <p className="text-xs">
-                {i.badge.sources.map((s, n) => (
-                  <a key={s} href={s} target="_blank" rel="noreferrer" className="mr-3 text-cobalt hover:underline">
-                    Source{i.badge.sources.length > 1 ? ` ${n + 1}` : ''}
-                  </a>
-                ))}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
+      {stock && <IssuerCards stock={stock} />}
     </div>
+  );
+}
+
+function IssuerCards({ stock }: { stock: StockDetail }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="text-xl font-medium">What each token gives you</h2>
+      <p className="max-w-prose text-sm text-muted">None of these tokens are the share itself. They differ in what backs them, how dividends reach you, and what you can redeem.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {stock.issuers.map((i) => (
+          <article key={i.key} className="space-y-3 rounded-[3px] bg-surface p-4 ring-1 ring-line">
+            <h3 className="flex items-center gap-2 font-medium">
+              <span className="size-2.5 rounded-full" style={{ background: issuerColor(i.key) }} aria-hidden />
+              {i.name}
+            </h3>
+            <dl className="space-y-2 text-sm">
+              {(
+                [
+                  ['Backing', i.badge.backing],
+                  ['Dividends', i.badge.dividends],
+                  ['Splits', i.badge.splits],
+                  ['Redemption', i.badge.redemption],
+                  ['Shareholder rights', i.badge.shareholderRights],
+                ] as const
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-xs text-muted">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+            </dl>
+            <p className="text-xs">
+              {i.badge.sources.map((s, n) => (
+                <a key={s} href={s} target="_blank" rel="noreferrer" className="mr-3 text-cobalt hover:underline">
+                  Source{i.badge.sources.length > 1 ? ` ${n + 1}` : ''}
+                </a>
+              ))}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 

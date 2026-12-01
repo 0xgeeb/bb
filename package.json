@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run services && npm run db:migrate && concurrently -k -n web,worker -c blue,magenta \"next dev -p 3000\" \"npm run worker\"",
+    "dev": "scripts/dev.sh",
     "dev:web": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
     "services": "docker compose up -d --wait",
+    "services:stop": "docker compose stop",
     "worker": "tsx --env-file=.env worker/index.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env lib/db/migrate.ts",
