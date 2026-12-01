@@ -68,6 +68,29 @@ export const tokenQuotes = pgTable('token_quotes', {
   quotedAt: timestamp('quoted_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Every DEX pool a token trades in (DexScreener snapshot, refreshed daily): where each token trades and how deep.
+ * Feeds the issuers page and tstocks_info/. Replaced wholesale on each refresh.
+ */
+export const tokenPools = pgTable(
+  'token_pools',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    tokenId: integer('token_id')
+      .notNull()
+      .references(() => tokens.id, { onDelete: 'cascade' }),
+    pairAddress: text('pair_address').notNull(),
+    /** DexScreener's dex id, e.g. uniswap, raydium, aero. */
+    dex: text('dex').notNull(),
+    /** Symbol of the other side of the pool, e.g. USDC. */
+    quoteSymbol: text('quote_symbol').notNull(),
+    liquidityUsd: doublePrecision('liquidity_usd'),
+    volume24hUsd: doublePrecision('volume_24h_usd'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('token_pools_token_pair_uq').on(t.tokenId, t.pairAddress)],
+);
+
 /** Time series of on-chain share prices, sampled for charts and premium history. */
 export const tokenPriceHistory = pgTable(
   'token_price_history',

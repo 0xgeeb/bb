@@ -1,0 +1,201 @@
+====================================================================================================
+BINANCE BSTOCKS: TICKERS
+====================================================================================================
+97 stocks, 97 deployments. Generated 2026-12-01. Facts and notes: issuers.txt.
+Each stock: TICKER  SYMBOL  Company  liquidity, then its address on each chain.
+An "EVM (n chains)" line is one address deployed on each of those chains.
+
+AAOI    AAOIB       Applied Optoelectronics                   no pool
+    BNB Chain: 0x10343ef7da3301493d7ecb647d68a288c6c1db2f
+AAPL    AAPLB       Apple                                     liq $143K
+    BNB Chain: 0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a
+AMC     AMCB        AMC Entertainment                         liq $53K
+    BNB Chain: 0x96e7d606e229448ef817a7f35fd7394c3e15d00c
+AMD     AMDB        AMD                                       liq $8K
+    BNB Chain: 0x75fd4cf6f8392e41e70391d60c90c0d5211603a1
+AMZN    AMZNB       Amazon.com                                liq $150K
+    BNB Chain: 0x1a4b499833a79a09ad7cf1d42d7dacf71e92eb00
+ANT     ANTB        Anthropic                                 liq $96K
+    BNB Chain: 0x38dd26788cf2d901e3abf04efe3007d459d0fc53
+ARM     ARMB        ARM                                       liq $779
+    BNB Chain: 0xd42a79ebb7f527f40faecd196ffb47ad5e8d6f8c
+ARTY    ARTYB                                                 liq $196
+    BNB Chain: 0x4c7ae9c293641cd1530ba3ab1b14ef004193e928
+ASTS    ASTSB       AST SpaceMobile                           liq $29
+    BNB Chain: 0x58b6f5feeb8436489f5bf4a56619092b1fa8e777
+AVGO    AVGOB       Broadcom                                  no pool
+    BNB Chain: 0x76682c454467b3a1150ad8b6a92fc5ee2c21d7ed
+AXTI    AXTIB       AXT                                       no pool
+    BNB Chain: 0x9bdc8b470dbf89dbcb123587c6f5e49cca3463be
+BABA    BABAB       Alibaba                                   liq $2.5M
+    BNB Chain: 0x4ef9d3062c7f6eba4aae4990c5036598c6eff4ec
+BB      BBB         BlackBerry                                liq $2K
+    BNB Chain: 0xcbb733b3dccbb983e49baac52abe7bc3a8e85a4f
+BE      BEB         Bloom Energy                              liq $664
+    BNB Chain: 0x5519de00f5388c17d886b97cb5d2d43a812a82bc
+BMNR    BMNRB       Bitmine                                   liq $90K
+    BNB Chain: 0x3548da95a9effe481e8604664d75e95821e557f5
+BOT     BOTB        RoboStrategy                              liq $5K
+    BNB Chain: 0xd16c99b3f877b22a5dd42eef2fa77bd403306685
+CBRS    CBRSB       Cerebras Systems                          liq $335
+    BNB Chain: 0xe81c6bb0266cd68b4f17278531dd03ea1f12da4e
+COHR    COHRB       Coherent                                  no pool
+    BNB Chain: 0x5131859a059b2446abeefe0f5d313b3c54ff3d36
+COIN    COINB       Coinbase                                  liq $3K
+    BNB Chain: 0x585bde7c54abb5ccd7791f923d6c2187635f3952
+CRCL    CRCLB       Circle                                    liq $505K
+    BNB Chain: 0x80f3d493ebce97e343c53d29a137942416b4ffc0
+CRDO    CRDOB       Credo Technology                          liq $68
+    BNB Chain: 0x6e7d451f9d30327d32020f116fa79c23b24e9c8d
+CRWV    CRWVB       CoreWeave                                 liq $129
+    BNB Chain: 0x33e7317e17838fee56b10fe8d0b9ca6ca3090c95
+CYPH    CYPHB       Cypherpunk Technologies                   liq $194
+    BNB Chain: 0x0393c28065c54e48b45bdb05eff5c401cf891da1
+DELL    DELLB       Dell Technologies Inc.                    no pool
+    BNB Chain: 0x0e7a51966c66648999d506e1372efdea1b78cb0b
+DJT     DJTB        Trump Media & Technology Group            liq $27K
+    BNB Chain: 0xf2ec508422174ee564de98187db9359d318afb6b
+DRAM    DRAMB       Storage ETF (Roundhill)                   no pool
+    BNB Chain: 0x93862d63fd9fd488b1328e9b47717d75e994a84b
+EWJ     EWJB        iShares MSCI Japan ETF                    liq $243K
+    BNB Chain: 0x26e32dab9f844d7256db4195b3a43750272a51e9
+EWT     EWTB        iShares MSCI Taiwan ETF                   liq $207K
+    BNB Chain: 0x24824404bb9577697d11a07a5d88341191de6578
+EWY     EWYB        iShares MSCI South Korea                  liq $111K
+    BNB Chain: 0xbe82f76637dba2c114c41df856c2c51e522e2cb8
+EWZ     EWZB        iShares MSCI Brazil ETF                   no pool
+    BNB Chain: 0xb17d6ec90fd85315cd1bbcd330c3ebb07dcc822d
+FLNC    FLNCB       Fluence Energy                            liq $13K
+    BNB Chain: 0x4af1d41cd9dd950dca43984b43aaa2a8702714ac
+FRHC    FRHCB       Freedom                                   liq $199
+    BNB Chain: 0x091d185e0702131a3047beb6460454f43d667e80
+FWDI    FWDIB       Forward Industries                        no pool
+    BNB Chain: 0x83f1a739fae6517c4672c5e10c8ea918925eb584
+GEV     GEVB        GE Vernova Inc.                           no pool
+    BNB Chain: 0x5eadd95a428bc66698620c093eddd8a4b3165269
+GLW     GLWB        Corning                                   no pool
+    BNB Chain: 0x740e075cbbea22a082b9d6679e65e82767875b6a
+GME     GMEB        Gamestop                                  liq $114K
+    BNB Chain: 0x46ceefda28dd7207059ed19b0acdc026955bb15c
+GOOGL   GOOGLB      Alphabet                                  liq $1.2M
+    BNB Chain: 0x3f53de71c126bdabae20f9cd64848d317f6c3238
+GPRO    GPROB       GoPro                                     liq $138
+    BNB Chain: 0x1ecfda023c46ca216b5c620ef357a6d0c03951e6
+HIMS    HIMSB       Hims & Hers                               liq $14K
+    BNB Chain: 0xee6f4bcc88c2c8583d5a65c7d0c877b464100711
+HOOD    HOODB       Robinhood                                 liq $86K
+    BNB Chain: 0xa394dcea3fd3847fd793afbfd163e2e3858b7c65
+HPE     HPEB        Hewlett Packard Enterprise                no pool
+    BNB Chain: 0xd56eb30d2ea7b5866dc0066d33bbaab36f7e8860
+IBIT    IBITB                                                 liq $196
+    BNB Chain: 0x2480a1b8e5f68752fe880fba96e5517369a5f6a1
+IBM     IBMB        International Business Machines           liq $5K
+    BNB Chain: 0xfa273b076feb8c0fb34e554ae341082323d016a3
+IGV     IGVB                                                  liq $200
+    BNB Chain: 0x3f9550a5355e11c4c4e24a82e47b53a4a5d1e17d
+INTC    INTCB       Intel                                     liq $161K
+    BNB Chain: 0xe614e2fc6c787035ff51f452e8e826bfd32d5283
+INTW    INTWB       INTC 2x Long ETF                          liq $2K
+    BNB Chain: 0x0735d9904b7e34e6fe39b0f66e00c111b3f2b681
+IREN    IRENB       IREN                                      liq $54
+    BNB Chain: 0xfdc2f2cab77b28f7ef6c819a404706cfa9bca33b
+KORU    KORUB       Korea 3x Long ETF                         liq $12K
+    BNB Chain: 0x1ffad32d69c5fead99f88c25ca0191edc3757636
+KSTR    KSTRB       KraneShares China Technology & Semicondu  liq $75K
+    BNB Chain: 0x5f1668b592cdf695b0c8e643a5a0078bb94cd80c
+LITE    LITEB       Lumentum Holdings Inc.                    liq $1K
+    BNB Chain: 0x64748bea17b6d19e242adf20425de2440c656142
+LLY     LLYB        Eli Lilly                                 liq $478
+    BNB Chain: 0x5407912f1aa4b9e05cbe6abeb9721547a643ec6b
+MDB     MDBB        MongoDB                                   liq $289
+    BNB Chain: 0x2e4127e92ebc1b7909267a820c9cb508373e5a5c
+MELI    MELIB       MercadoLibre                              no pool
+    BNB Chain: 0xe1fc8b12eeda0b7f8ed1330477ba330d3b5afbc9
+META    METAB       Meta                                      liq $117K
+    BNB Chain: 0x7425889fe94f9d693e8daefe88bcced6acfef4c0
+MRNA    MRNAB       Moderna                                   liq $97K
+    BNB Chain: 0x5fd86da9b05abe396fe9d02a4a213a7c00556503
+MRVL    MRVLB       Marvell                                   liq $31K
+    BNB Chain: 0x16cd4fe7e8880ecc3ba222795229e20489fc2c76
+MSFT    MSFTB       Microsoft                                 liq $63K
+    BNB Chain: 0x80106cb3ead06659a5ad19df39d9b4733863b9b0
+MSTR    MSTRB       MicroStrategy                             liq $199K
+    BNB Chain: 0xe87afb3076aeb0f9b14e368de8145ae6a2826a14
+MU      MUB         Micron Technology                         liq $166K
+    BNB Chain: 0xcdf2f3e0fa43c47a6662a91c9e4a7c5f69762699
+MUU     MUUB        Micron 2x Long ETF                        no pool
+    BNB Chain: 0x0bb3fa77e0809f42948e435f04883c25415e8263
+MVLL    MVLLB       Marvell 2x Long ETF                       no pool
+    BNB Chain: 0x7c26a12f20507e2cee22ceebed9e88fda47f866c
+NBIS    NBISB       Nebius                                    no pool
+    BNB Chain: 0xe256bc2a4f5297f8ba6f043f180a46300ecbcbb1
+NFLX    NFLXB       Netflix                                   liq $153K
+    BNB Chain: 0xd6829ea836b6fa224d099d40e54b31262f874631
+NU      NUB         Nu                                        no pool
+    BNB Chain: 0x3cf7b2b634bac8c5e977e1576d79ea667e62f31c
+NVDA    NVDAB       NVIDIA                                    liq $3.6M
+    BNB Chain: 0x02fca66c1d1afb4e2a7884261eb00f63598a7436
+ORCL    ORCLB       Oracle                                    liq $1K
+    BNB Chain: 0x4684d9887fc1c71cba7bab8e88835cec217eb598
+PDD     PDDB        PDD                                       liq $82K
+    BNB Chain: 0x95b0409679b55c31772daa2fb4bee7b125b77521
+PENG    PENGB       Penguin Solutions                         liq $1K
+    BNB Chain: 0x7f732f9d2f2ea3e7e223c2e737e5257007f90e01
+PLTR    PLTRB       Palantir                                  liq $224
+    BNB Chain: 0x0ca5d51d0277bd006fd9607d3e560785ebad8222
+PYPL    PYPLB       PayPal                                    liq $2K
+    BNB Chain: 0x2806a561fc1f9259b2d54a281796bde0d92762ae
+QNT     QNTB        Quantinuum                                liq $1K
+    BNB Chain: 0xd721c192d612db77621df57a9fab38418033c02e
+QQQ     QQQB        Nasdaq                                    liq $683K
+    BNB Chain: 0x205812cdbed920aff76c6580abd681a46d11efc7
+RDDT    RDDTB       Reddit                                    liq $2K
+    BNB Chain: 0x41622a9125a22767df8c1dc79fc17299bac4bd0b
+RKLB    RKLBB       Rocket Lab                                liq $2K
+    BNB Chain: 0xc8da12cbcce7c45180692a6420b0076e03a5179a
+SECZ    SECZB       Securitize                                no pool
+    BNB Chain: 0x32c980f38907ace4fac643c3765d9b32842af60f
+SHAZ    SHAZB       SharonAI                                  no pool
+    BNB Chain: 0x0f31e21b7881f5583ea94ddbcb0bcaf22b1abeab
+SKHY    SKHYB       SK hynix                                  liq $624K
+    BNB Chain: 0xca750ef65f295bbecd685abf54e82caf297bdb61
+SKUU    SKUUB       GraniteShares 2x Long SK Hynix Daily ETF  no pool
+    BNB Chain: 0x97e8cfe35467d7ad6ed672d519e466200fb394d0
+SMCI    SMCIB       Super Micro Computer, Inc.                liq $641
+    BNB Chain: 0x387dea1d2772d716d081a29116f3effa0ffe1f36
+SMH     SMHB        VanEck Semiconductor ETF                  no pool
+    BNB Chain: 0xbe1fced7047fdce935f45700727845df2c76877a
+SNDK    SNDKB       Sandisk Corporation                       liq $104K
+    BNB Chain: 0x3ee4df61bd4f867e349beae8bfe07bc31b4850fb
+SNXX    SNXXB       SNDK 2x Long ETF                          liq $437
+    BNB Chain: 0x9e82e3da8f1115b73d24bb24113ab836ffdab6b6
+SOXL    SOXLB       Direxion Semiconductor Bull 3X            liq $279K
+    BNB Chain: 0xd97d097a89113fa59b76c572e5b2eb647e8eefaf
+SOXS    SOXSB       3x Short Semiconductor ETF                liq $9K
+    BNB Chain: 0xe28cd11c99af2df76bb8ada4cd0ef3904378280f
+SOXX    SOXXB       iShares Semiconductor                     liq $194
+    BNB Chain: 0xcd1e9a6d7416674347c44e7a95b1f5954540fffd
+SPCX    SPCXB       SpaceX                                    liq $811K
+    BNB Chain: 0xbe9d156892e55e7154bcd3cb0fea677f9d3103e1
+SPY     SPYB        SP500                                     liq $168K
+    BNB Chain: 0x7138b48df7d98d7e3cc221bfe7192d0a178182d8
+SQQQ    SQQQB       ProShares UltraPro Short QQQ              liq $3K
+    BNB Chain: 0x25e572b466d152604d9e6c3e53b432b978825342
+TMF     TMFB        Direxion Daily 20 Year Treasury Bull 3X   no pool
+    BNB Chain: 0x19568bf80e61e6272ff04403c4d5b09833cc7c54
+TQQQ    TQQQB       TQQQ                                      liq $131K
+    BNB Chain: 0x462b5f13b7c7748279358962925c5de83bb9e598
+TSLA    TSLAB       Tesla                                     liq $564K
+    BNB Chain: 0x5b1910eaad6450e50f816082aa078c41f10c292f
+TSM     TSMB        TSMC                                      liq $129K
+    BNB Chain: 0xab78b89b5bb00236be0b4b20704cbfa04efc711c
+USAR    USARB       USA Rare Earth Inc.                       liq $2K
+    BNB Chain: 0xcd345d4450e04cdef422a60b97d9265d24e0bcee
+UVXY    UVXYB       ProShares Ultra VIX Short-Term Futures E  liq $563
+    BNB Chain: 0x63ba610118fff2d6b6052cb681dcfab78cea1aa9
+VST     VSTB        Vistra                                    liq $192
+    BNB Chain: 0xc7fb9c23f359b7e072706eb43db8cf489aa8f87f
+WEN     WENB        Wendy's                                   liq $709
+    BNB Chain: 0xded1c5fb38c262beb9cff1e1116eff3c5bf278cd
+ZM      ZMB         Zoom Communications                       liq $6K
+    BNB Chain: 0xf4ddb292fe88e476eddd9869d386705e6bfab7a2

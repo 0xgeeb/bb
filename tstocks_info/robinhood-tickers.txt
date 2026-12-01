@@ -1,0 +1,247 @@
+====================================================================================================
+ROBINHOOD STOCK TOKENS: TICKERS
+====================================================================================================
+120 stocks, 120 deployments. Generated 2026-12-01. Facts and notes: issuers.txt.
+Each stock: TICKER  SYMBOL  Company  liquidity, then its address on each chain.
+An "EVM (n chains)" line is one address deployed on each of those chains.
+
+AAOI    AAOI        Applied Optoelectronics                   liq $2K
+    Robinhood Chain: 0x521cf887e6531c6f667b5bc4d896e5d9bfe8eb2e
+AAPL    AAPL        Apple                                     liq $139K
+    Robinhood Chain: 0xaf3d76f1834a1d425780943c99ea8a608f8a93f9
+AEHR    AEHR        Aehr Test Systems                         no pool
+    Robinhood Chain: 0x5f604fba1162193a4388a5dfa56f556f3e133cc2
+AMAT    AMAT        Applied Materials, Inc.                   liq $2K
+    Robinhood Chain: 0x36046893810a7e7fce501229d57dc3fc8c8716d0
+AMBA    AMBA        Ambarella                                 liq $114
+    Robinhood Chain: 0x99d9d8663545151603863c5acbd6fc3218899009
+AMC     AMC         AMC Entertainment                         liq $199K
+    Robinhood Chain: 0x05a3d1cd21d0c88145e82600e62e7e496e0f222b
+AMD     AMD         AMD                                       liq $215K
+    Robinhood Chain: 0x86923f96303d656e4aa86d9d42d1e57ad2023fdc
+AMKR    AMKR        Amkor Technology                          no pool
+    Robinhood Chain: 0xdd356aa38f40a7b7076755ac854b6fbb1f0d305b
+AMZN    AMZN        Amazon.com                                liq $383K
+    Robinhood Chain: 0x12f190a9f9d7d37a250758b26824b97ce941bf54
+ANT     ANT         Anthropic                                 liq $976K
+    Robinhood Chain: 0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373
+APLD    APLD        Applied Digital Corporation               liq $433
+    Robinhood Chain: 0xb8dbf92f9741c9ac1c32115e78581f23509916fd
+ASML    ASML        ASML                                      liq $21K
+    Robinhood Chain: 0x47f93d52cbec7c6d2cfc080e154002370a60daea
+ASTS    ASTS        AST SpaceMobile                           liq $3K
+    Robinhood Chain: 0x1af6446f07eb1d97c546afc8c9544cbdf3ad5137
+AVGO    AVGO        Broadcom                                  liq $148K
+    Robinhood Chain: 0x156e175dd063a8ce274c50654ef40e0032b3fbcf
+AXON    AXON        Axon Enterprise                           no pool
+    Robinhood Chain: 0xc27dbd474af5181c5a8777903690d8d262d12648
+BABA    BABA        Alibaba                                   liq $24K
+    Robinhood Chain: 0xad25ac6c84d497db898fa1e8387bf6af3532a1c4
+BMNR    BMNR        Bitmine                                   liq $236K
+    Robinhood Chain: 0x9a7842eded60b0fe1e03eec342c82a397c821ed0
+CBRS    CBRS        Cerebras Systems                          liq $3K
+    Robinhood Chain: 0x5c90450bbb4273d7b2f17cf6917aeb237a569679
+CCL     CCL         Carnival                                  liq $7K
+    Robinhood Chain: 0x9651342cea770ae9a2969ba2a52611523146aef9
+CEG     CEG         Constellation Energy Corporation          no pool
+    Robinhood Chain: 0xae517a2903e68bd929dfd15be875f8369d53e94a
+CELH    CELH        Celsius                                   liq $1K
+    Robinhood Chain: 0x8cf07c5a878945185d327aaa6e33faa95f95e7bf
+CIEN    CIEN        Ciena                                     no pool
+    Robinhood Chain: 0x44f6d488021f8233b9416294d1fe9b1fee28382d
+COST    COST        Costco                                    liq $156K
+    Robinhood Chain: 0x4ea005168d7f09a7a0ba9d1def21a479950e44c2
+CRCL    CRCL        Circle                                    liq $1.7M
+    Robinhood Chain: 0xdf0992e440dd0be65bd8439b609d6d4366bf1cb5
+CRM     CRM         Salesforce                                no pool
+    Robinhood Chain: 0xd95b44124e475743a7589e68f3d74008a5536d44
+CRWV    CRWV        CoreWeave                                 liq $122K
+    Robinhood Chain: 0x5f10a1c971b69e47e059e1dc91901b59b3fb49c3
+CTSH    CTSH        Cognizant Technology Solutions            no pool
+    Robinhood Chain: 0x63d5a3b6939a33f1e75d8bcd85759858239600db
+CVNA    CVNA        Carvana                                   liq $1K
+    Robinhood Chain: 0xa4f319104089fe321dc8093c6e707d4fe190a988
+DDOG    DDOG        Datadog                                   liq $7K
+    Robinhood Chain: 0x27c99fbde9d0d2aa4f4bfb4943f237843ddf6958
+DELL    DELL        Dell Technologies Inc.                    liq $222K
+    Robinhood Chain: 0x941ae714ec6d8130c7b75d67160ca08f1e7d11dd
+DIS     DIS         The Walt Disney                           liq $9K
+    Robinhood Chain: 0x501b1b3b79750313ad2c4cccd08586c4c17d7283
+DJT     DJT         Trump Media & Technology Group            liq $89K
+    Robinhood Chain: 0x1d11f0496982706c5e14a514d4e79f2e6bde4516
+DOCN    DOCN        DigitalOcean                              liq $2K
+    Robinhood Chain: 0xc02f12b9fe9e707079ec0d546f3050d3f6c1f8bd
+ELF     ELF         e.l.f. Beauty                             liq $2K
+    Robinhood Chain: 0x39ec44bee4f6a116c6f9b8de566848a985c53c60
+EWT     EWT         iShares MSCI Taiwan ETF                   liq $264
+    Robinhood Chain: 0x1c690498150252222c275a5ced69d3a6b1f52d5e
+EWY     EWY         iShares MSCI South Korea                  liq $3K
+    Robinhood Chain: 0x7f0abef0c07280f82c6a08ead09ded6bae2c13fc
+FICO    FICO        Fair Isaac                                no pool
+    Robinhood Chain: 0xa48f22a46c0f1c46ca7d111cb6c137c271987180
+FIG     FIG         Figma                                     liq $24K
+    Robinhood Chain: 0x41f4267525a8aff329540ef24fd83d9044758b33
+FIX     FIX         Comfort Systems USA                       liq $4K
+    Robinhood Chain: 0x93dbb1d2dc5d63f4abacff30485273f538df68ac
+FLNC    FLNC        Fluence Energy                            liq $33
+    Robinhood Chain: 0x282e87451e10fa6679bc7d76c69be44cd3fc777c
+FLY     FLY         Firefly Aerospace                         liq $3K
+    Robinhood Chain: 0x03bc731ffb162cdd7b98d3c6542bfc291126075d
+GDX     GDX         VanEck Gold Miners                        liq $14K
+    Robinhood Chain: 0xbdfa7a06458aa26b8e736e0fc87ad37c3bb8ac2e
+GLD     GLD         Gold                                      liq $267K
+    Robinhood Chain: 0xc9a981fee1f9dec688bb123ccdecc63d0debfc4e
+GLW     GLW         Corning                                   no pool
+    Robinhood Chain: 0x7c04e6a3368f2a1de3874f0e80d2e0a1a9915da6
+GLXY    GLXY        Galaxy Digital                            liq $64K
+    Robinhood Chain: 0x2d427692e928fa156ec22acfabafa0447c5805b7
+GME     GME         Gamestop                                  liq $177K
+    Robinhood Chain: 0x1b0e319c6a659f002271b69db8a7df2f911c153e
+GOOGL   GOOGL       Alphabet                                  liq $656K
+    Robinhood Chain: 0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3
+HIMS    HIMS        Hims & Hers                               liq $516K
+    Robinhood Chain: 0xccee82fe024c36fa15e1005ede3e9e4787e23d09
+HPE     HPE         Hewlett Packard Enterprise                liq $6K
+    Robinhood Chain: 0x59dd09d4900c2e4b5f75b7c0d4e6796fcc234cb1
+IBM     IBM         International Business Machines           liq $22K
+    Robinhood Chain: 0x980dcf6766fa79f5cf0c4aadb3ab477ff15a9619
+IBRX    IBRX        ImmunityBio                               no pool
+    Robinhood Chain: 0x7c148f74ac7445d1f28366b7fcdc6792a9fcd0cf
+INTC    INTC        Intel                                     liq $249K
+    Robinhood Chain: 0xc72b96e0e48ecd4dc75e1e45396e26300bc39681
+IREN    IREN        IREN                                      liq $7K
+    Robinhood Chain: 0xf0ab0c93be6f41369d302e55db1a96b3c430212d
+JNJ     JNJ         Johnson & Johnson                         liq $17K
+    Robinhood Chain: 0x03dfbbe0ac4e7bcdafd08ed41a400326b77d8c80
+LITE    LITE        Lumentum Holdings Inc.                    liq $23K
+    Robinhood Chain: 0x8ef20885f94e3d9bc7eb3080279188bd5ed7c08c
+LLY     LLY         Eli Lilly                                 liq $94K
+    Robinhood Chain: 0x8005d266423c7ea827372c9c864491e5786600ea
+LMT     LMT         Lockheed Martin                           liq $18K
+    Robinhood Chain: 0x329fcaceb9ad6f9580dd5f643fed0646900d043c
+LRCX    LRCX        Lam Research Corporation                  no pool
+    Robinhood Chain: 0x57b0030166db0c31690d1a5aa167e2e26e2c29a4
+LULU    LULU        lululemon                                 liq $19K
+    Robinhood Chain: 0x4e62068525ab11fe768e29dfd00ef909b9803016
+MCD     MCD         McDonald's                                liq $31K
+    Robinhood Chain: 0x2fdaa4604f10f4ae7f66fa48a174bcd25b1ece20
+META    META        Meta                                      liq $535K
+    Robinhood Chain: 0xc0d6457c16cc70d6790dd43521c899c87ce02f35
+MOD     MOD         Modine Manufacturing                      no pool
+    Robinhood Chain: 0xc6cbad1016b38b797610c25e1dc7d95988b1f362
+MPWR    MPWR        Monolithic Power Systems                  liq $2K
+    Robinhood Chain: 0x52d50d0280ad1054b43f052bd70a49a212a1b128
+MRNA    MRNA        Moderna                                   liq $122K
+    Robinhood Chain: 0x43b07d15ce533bec5476d70c22a78a1b2b662155
+MRVL    MRVL        Marvell                                   liq $7K
+    Robinhood Chain: 0x62fd0668e10d8b72339be2dcf7643001688ff13b
+MSFT    MSFT        Microsoft                                 liq $164K
+    Robinhood Chain: 0xe93237c50d904957cf27e7b1133b510c669c2e74
+MSTR    MSTR        MicroStrategy                             liq $839K
+    Robinhood Chain: 0xec262a75e413fafd0df80480274532c79d42da09
+MU      MU          Micron Technology                         liq $236K
+    Robinhood Chain: 0xff080c8ce2e5feadaca0da81314ae59d232d4afd
+NBIS    NBIS        Nebius                                    liq $114K
+    Robinhood Chain: 0x9d9c6684f596f66a64c030b93a886d51fd4d7931
+NET     NET         Cloudflare                                liq $41K
+    Robinhood Chain: 0x116f00968269b7bfbad4109ce591d6e74c0601d4
+NFLX    NFLX        Netflix                                   liq $91K
+    Robinhood Chain: 0xe0444ef8bf4ed74f74fd73686e2ddf4c1c5591e8
+NNE     NNE         Nano Nuclear Energy                       liq $2K
+    Robinhood Chain: 0xbef75684c43c4ea7bd18dd532a2244674ee8b926
+NU      NU          Nu                                        liq $44K
+    Robinhood Chain: 0x408c14038a04f7bd235329e26d2bf569ee20e250
+NVDA    NVDA        NVIDIA                                    liq $2.1M
+    Robinhood Chain: 0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec
+OKLO    OKLO        Oklo                                      liq $65
+    Robinhood Chain: 0x8b2f88497f15a18e9d4ffa1a8ffb8538399ae774
+ORCL    ORCL        Oracle                                    liq $103K
+    Robinhood Chain: 0xb0992820e760d836549ba69bc7598b4af75dee03
+PANW    PANW        Palo Alto Networks                        liq $1K
+    Robinhood Chain: 0xb039597ed45cba7b6e2fb9e8be51802969cee5be
+PENG    PENG        Penguin Solutions                         liq $48K
+    Robinhood Chain: 0x9b23573b156b52565012f5ce02cdf60afbaa70be
+PFE     PFE         Pfizer                                    liq $13K
+    Robinhood Chain: 0x7066a64c24e4206cd62e83bf198c1e7eb361f51e
+PLTR    PLTR        Palantir                                  liq $256K
+    Robinhood Chain: 0x894e1ec2d74ffe5aef8dc8a9e84686accb964f2a
+POET    POET        POET Technologies                         liq $1K
+    Robinhood Chain: 0xcf6b2d875361be807eafa57458c80f28521f9333
+PYPL    PYPL        PayPal                                    liq $11K
+    Robinhood Chain: 0xa45abdc77918f7b9199b022eee400c0bc5712bd2
+QCOM    QCOM        Qualcomm                                  liq $7K
+    Robinhood Chain: 0x0f17206447090e464c277571124dd2688e48aea9
+QQQ     QQQ         Nasdaq                                    liq $1.2M
+    Robinhood Chain: 0xd5f3879160bc7c32ebb4dc785f8a4f505888de68
+QUBT    QUBT        Quantum Computing                         liq $24K
+    Robinhood Chain: 0x59818904ab4ce163b3ce4ffb64f2d6ca02c434b4
+RBLX    RBLX        Roblox                                    liq $61K
+    Robinhood Chain: 0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8
+RCAT    RCAT        Red Cat                                   liq $3K
+    Robinhood Chain: 0xfde6b5d9bb419b10c23268c74e369abff39c0460
+RDDT    RDDT        Reddit                                    liq $258K
+    Robinhood Chain: 0x05b37fb53a299a1b874a619e1c4c404d52c36f4c
+RIVN    RIVN        Rivian Automotive                         liq $25K
+    Robinhood Chain: 0xb1bf26c1d20ff267a4f93550d1e0d06ac40a114b
+RKLB    RKLB        Rocket Lab                                liq $11K
+    Robinhood Chain: 0x3b14c39e89d60d627b42a1a4ca45b5bb45fc12e2
+SGOV    SGOV        iShares 0-3 Month Treasury Bond ETF       liq $165K
+    Robinhood Chain: 0x92fd66527192e3e61d4ddd13322aa222de86f9b5
+SHOP    SHOP        Shopify                                   liq $9K
+    Robinhood Chain: 0xf53f66751b1eff985311b693531e3290f600c410
+SKHY    SKHY        SK hynix                                  liq $36K
+    Robinhood Chain: 0x84cab63bc87912e71ad199ff14a0ba45de68fef8
+SLV     SLV         iShares Silver Trust                      liq $174K
+    Robinhood Chain: 0x411efb0e7f985935daec3d4c3ebaea0d0ad7d89f
+SMCI    SMCI        Super Micro Computer, Inc.                liq $8K
+    Robinhood Chain: 0xc01aa1fecec0605b13bc84874ff7256c0f5f562a
+SMR     SMR         NuScale Power Corporation                 no pool
+    Robinhood Chain: 0x1eebee7f74517e0279dfb09d25b0407beec3fdd6
+SNAP    SNAP        Snap                                      liq $9K
+    Robinhood Chain: 0xf6589f11bc40b669e584073f428b05562f568733
+SNDK    SNDK        Sandisk Corporation                       liq $213K
+    Robinhood Chain: 0xb90a19ff0af67f7779aff50a882a9cff42446400
+SNOW    SNOW        Snowflake                                 liq $25K
+    Robinhood Chain: 0xba0cab75495255d0cb58e22b648bfed4ecd1f47e
+SOFI    SOFI        SoFi Technologies                         liq $19K
+    Robinhood Chain: 0x98e75885157c80992a8d41b696d8c9c6fb30a926
+SPY     SPY         SP500                                     liq $3.2M
+    Robinhood Chain: 0x117cc2133c37b721f49de2a7a74833232b3b4c0c
+TSEM    TSEM        Tower Semiconductor                       no pool
+    Robinhood Chain: 0x89776d4cd68193597a2fc132cfac1fde36ccea8a
+TSLA    TSLA        Tesla                                     liq $294K
+    Robinhood Chain: 0x322f0929c4625ed5bad873c95208d54e1c003b2d
+TSM     TSM         TSMC                                      liq $294K
+    Robinhood Chain: 0x58ffe4a942d3885baa22d7520691f611ef09e7aa
+TTWO    TTWO        Take-Two Interactive Software             liq $311K
+    Robinhood Chain: 0x5e81213613b6b86eab4c6c50d718d34359459786
+UBER    UBER        Uber                                      liq $9K
+    Robinhood Chain: 0xbd335aa5a1693f0121a5c0ef18a080e9958da78b
+UMC     UMC         United Microelectronics                   no pool
+    Robinhood Chain: 0x0e6e67ba88e7b5d9b67636a215c76779b948de79
+UNH     UNH         UnitedHealth                              liq $704
+    Robinhood Chain: 0xcf364ea52787e289de6f32077834056e3e70d6a8
+UPS     UPS         United Parcel Service                     liq $8K
+    Robinhood Chain: 0xf23250dac154d05bb671cb0d0ebef3c635c79ce2
+USAR    USAR        USA Rare Earth Inc.                       liq $44K
+    Robinhood Chain: 0xd917b029c761d264c6a312bbbcda868658ef86a6
+USO     USO         United States Oil Fund                    liq $1.5M
+    Robinhood Chain: 0xa30fa36db767ad9ed3f7a60fc79526fb4d56d344
+VICR    VICR        Vicor                                     no pool
+    Robinhood Chain: 0x6006ed4b2f94110851ff7509d97d034f0eed9226
+VST     VST         Vistra                                    liq $2K
+    Robinhood Chain: 0x561e2a49212b7ccf47f2744ccb83e200722fadbc
+VTI     VTI         Vanguard                                  liq $16K
+    Robinhood Chain: 0x0594134df3f171a354d9c85ebd65b7a6148f6d09
+WDC     WDC         Western Digital                           liq $1K
+    Robinhood Chain: 0xf52597345a8edf418bc4071b4a35112472277d3e
+WULF    WULF        TeraWulf                                  liq $5K
+    Robinhood Chain: 0x348be1a8663f15edde5cdf8a96bb69078f7ab6fd
+WYFI    WYFI        Whitefiber                                liq $23K
+    Robinhood Chain: 0x9e7abd3c9139d14e4c86dce0e455aab7a0c2fb3e
+XOM     XOM         Exxon Mobil                               liq $768
+    Robinhood Chain: 0xf9b46d3d1b22199d4d1025a9cedb540a33f1a2d5
+ZM      ZM          Zoom Communications                       liq $5K
+    Robinhood Chain: 0x44c4f142009036cf477ed2d09932051843137cf1
+ZS      ZS          Zscaler                                   liq $874
+    Robinhood Chain: 0x7dc013eb55e436f30d7ed1afe4e36d6e45e3c3f7

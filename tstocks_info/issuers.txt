@@ -1,0 +1,279 @@
+====================================================================================================
+TOKENIZED STOCKS: EVERY ISSUER, EVERY CHAIN
+====================================================================================================
+Generated 2026-12-01 by `npm run tstocks:info` from bb's token registry (active tokens) and DEX pools
+(DexScreener, read 2026-12-01 22:53 UTC). Same data as the /issuers page.
+
+Every section has the same fields. Edit the NOTES under each section freely: regenerating keeps them.
+Ticker lists (every stock with its addresses) are in <issuer>-tickers.txt next to this file.
+
+Contents
+  XSTOCKS                          1,520 stocks   13,615 deployments   $17.1M liquidity
+  COINBASE TOKENIZED STOCKS          435 stocks      435 deployments   $11.1M liquidity
+  ONDO GLOBAL MARKETS                276 stocks      418 deployments   $12.9M liquidity
+  ROBINHOOD STOCK TOKENS             120 stocks      120 deployments   $19.4M liquidity
+  BINANCE BSTOCKS                     97 stocks       97 deployments   $13.8M liquidity
+  DINARI DSHARES                       0 stocks        0 deployments   
+  TOTAL                                           14,685 deployments
+  OTHER ISSUERS (not tracked by bb yet)
+
+####################################################################################################
+# XSTOCKS
+####################################################################################################
+
+INFO
+  Issuer:               Backed Finance
+  Token type:           Tracker certificate tokens
+  Ticker format:        <TICKER>x, e.g. NVDAx, SPYx
+  Chains:               Solana (1,520), Ethereum (1,520), BNB Chain (1,520), Ink (1,520), Optimism
+                        (1,520), Monad (1,519), Mantle (1,513), HyperEVM (1,492), Arbitrum (1,491)
+  Stocks covered:       1,520 stocks, 13,615 deployments
+  Token standard:       EVM: ERC-20, rebasing. Solana: Token-2022 with the Scaled UI Amount
+                        extension.
+  Share structure:      EVM: the balance already includes dividends and splits (1 token = 1 share).
+                        Solana: shares = token amount × the mint’s multiplier.
+  What you own:         A tracker certificate from Backed Finance, backed by the real share.
+  Dividends:            Reinvested automatically: your share count grows the day after the
+                        ex-dividend date.
+  Splits:               Your share count adjusts automatically.
+  Redemption:           Can be redeemed with the issuer for stablecoins.
+  Shareholder rights:   No voting or other shareholder rights.
+  Official list:        api.xstocks.fi lists every token on every chain.
+  Verification in bb:   Listed by the issuer: every address comes from its own list. Each stock uses
+                        the same address on every EVM chain; all Solana mints share mint authority
+                        7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj.
+  Liquidity:            $17.1M in DEX pools, $106.9M traded in 24h. 39 tokens with at least $10K
+                        liquidity, 86 with any pool.
+  Liquidity by chain:   Solana $16.7M, Ethereum $335K, BNB Chain $28K, Ink $4, Mantle $6K
+  Most liquid:          CRCL $2.5M, NVDA $2.5M, TSLA $2.4M, QQQ $2.3M, HOOD $949K, META $898K, COIN
+                        $891K, MSTR $525K, MCD $415K, AMZN $415K
+  DEX venues:           Raydium on Solana ($15.6M), Orca on Solana ($1.0M), Metric on Ethereum
+                        ($254K), Uniswap on Ethereum ($81K), Meteora on Solana ($47K), Uniswap on
+                        BNB Chain ($28K), Merchant Moe on Mantle ($6K)
+  Paired against:       USDC ($16.2M), SOL ($568K), TQQQx ($72K), SPYx ($72K), ANT ($63K), UZT
+                        ($20K)
+  Centralized venues:   Not tracked by bb.
+  Known gaps:           Most EVM deployments have no DEX pool; on-chain trading is almost all on
+                        Solana.
+  Sources:              https://docs.xstocks.fi/docs/dividends-and-stock-splits
+
+  Ticker list:          xstocks-tickers.txt
+
+NOTES
+  - 
+  - 
+  - 
+
+####################################################################################################
+# COINBASE TOKENIZED STOCKS
+####################################################################################################
+
+INFO
+  Issuer:               Coinbase Onchain SPV Ltd (Abu Dhabi Global Market)
+  Token type:           Share-backed certificate tokens
+  Ticker format:        <TICKER>c, e.g. NVDAc
+  Chains:               Base (435)
+  Stocks covered:       435 stocks, 435 deployments
+  Token standard:       ERC-20 with uiMultiplier() on Base.
+  Share structure:      shares = balance × uiMultiplier().
+  What you own:         A certificate from Coinbase Onchain SPV Ltd (Abu Dhabi Global Market),
+                        backed by shares held at a regulated custodian.
+  Dividends:            Reinvested after taxes and fees: the shares behind each token grow.
+  Splits:               The shares behind each token adjust automatically.
+  Redemption:           Unknown (not documented in bb’s sources).
+  Shareholder rights:   Unknown (not documented in bb’s sources).
+  Official list:        api.coinbase.com/v1/tokenized-stocks lists every token.
+  Verification in bb:   Listed by the issuer: every address comes from Coinbase’s list.
+  Liquidity:            $11.1M in DEX pools, $116.0M traded in 24h. 42 tokens with at least $10K
+                        liquidity, 68 with any pool.
+  Liquidity by chain:   Base $11.1M
+  Most liquid:          NVDA $2.1M, GOOGL $1.7M, META $1.3M, SNDK $1.2M, SPCX $1.1M, AAPL $423K,
+                        MSFT $421K, TTWO $310K, HIMS $270K, ORCL $269K
+  DEX venues:           Aerodrome Slipstream on Base ($10.0M), Aerodrome on Base ($679K), Uniswap on
+                        Base ($431K)
+  Paired against:       USDC ($11.0M), cbBTC ($114K)
+  Centralized venues:   Coinbase (not tracked by bb).
+  Known gaps:           Base only.
+  Sources:              https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base
+                        https://docs.base.org/sdks/tokenized-stocks/overview
+
+  Ticker list:          coinbase-tickers.txt
+
+NOTES
+  - 
+  - 
+  - 
+
+####################################################################################################
+# ONDO GLOBAL MARKETS
+####################################################################################################
+
+INFO
+  Issuer:               Ondo Finance (Ondo Global Markets)
+  Token type:           Price-tracking tokens
+  Ticker format:        <TICKER>on, e.g. NVDAon
+  Chains:               Solana (255), BNB Chain (114), Ethereum (46), Robinhood Chain (3)
+  Stocks covered:       276 stocks, 418 deployments
+  Token standard:       EVM: ERC-20 behind a beacon proxy, no share ratio on-chain. Solana:
+                        Token-2022 with the Scaled UI Amount extension.
+  Share structure:      Total-return tracker: dividends raise the shares-per-token ratio in steps,
+                        so a token can be worth more than one share. bb counts EVM tokens 1:1 (the
+                        ratio isn’t on-chain); on Solana the mint multiplier gives it.
+  What you own:         Tracks the stock’s price. The token is not a share.
+  Dividends:            Dividends, after tax withholding, are added to the token’s value.
+  Splits:               Adjusted by the issuer.
+  Redemption:           You can’t exchange the token for the actual share.
+  Shareholder rights:   No voting or other shareholder rights.
+  Official list:        Ondo’s GM API (api.gm.ondo.finance) has every address and the shares
+                        multiplier, but needs an API key.
+  Verification in bb:   Ethereum and BNB Chain: found on DexScreener and accepted only if the proxy
+                        beacon matches AAPLon from Ondo’s docs. Robinhood Chain and Solana: matched
+                        to a token bb pinned (Solana mint authority
+                        9foMHsSDq7nMg4WPusSz9eY7tyxyukqborA8GyU5cUxD).
+  Liquidity:            $12.9M in DEX pools, $2.0M traded in 24h. 36 tokens with at least $10K
+                        liquidity, 96 with any pool.
+  Liquidity by chain:   Solana $61K, BNB Chain $530K, Ethereum $12.3M, Robinhood Chain $37K
+  Most liquid:          TSLA $3.0M, MU $2.6M, META $1.3M, SPCX $1.2M, CRCL $1.1M, SOFI $640K, PLTR
+                        $516K, SLV $368K, DRAM $290K, INTC $266K
+  DEX venues:           communityV3 on Ethereum ($10.4M), Uniswap on Ethereum ($1.8M), PancakeSwap
+                        on BNB Chain ($406K), Uniswap on BNB Chain ($123K), Meteora on Solana
+                        ($61K), Uniswap on Robinhood Chain ($37K)
+  Paired against:       USDC ($7.8M), WETH ($1.2M), CRCLon ($1.1M), TSLAon ($1.1M), USDT ($471K),
+                        METAon ($297K)
+  Centralized venues:   Not tracked by bb.
+  Known gaps:           Incomplete: bb finds Ondo tokens one ticker at a time. An Ondo API key would
+                        give the full list and the share ratio.
+  Sources:              https://docs.ondo.finance/ondo-global-markets/overview
+
+  Ticker list:          ondo-tickers.txt
+
+NOTES
+  - 
+  - 
+  - 
+
+####################################################################################################
+# ROBINHOOD STOCK TOKENS
+####################################################################################################
+
+INFO
+  Issuer:               Robinhood
+  Token type:           Stock tokens
+  Ticker format:        Plain ticker, e.g. NVDA
+  Chains:               Robinhood Chain (120)
+  Stocks covered:       120 stocks, 120 deployments
+  Token standard:       ERC-20 with uiMultiplier() on Robinhood Chain.
+  Share structure:      shares = balance × uiMultiplier().
+  What you own:         Issued by Robinhood on Robinhood Chain.
+  Dividends:            Reinvested automatically: your share count grows.
+  Splits:               Your share count adjusts automatically.
+  Redemption:           Unknown (not documented in bb’s sources).
+  Shareholder rights:   Unknown (not documented in bb’s sources).
+  Official list:        None published. 10 addresses come from a QuickNode guide; the rest are found
+                        on DexScreener.
+  Verification in bb:   Matched against the NVDA token from the QuickNode guide (same contract
+                        fingerprint). Shown as pinned until Robinhood publishes addresses.
+  Liquidity:            $19.4M in DEX pools, $45.5M traded in 24h. 64 tokens with at least $10K
+                        liquidity, 104 with any pool.
+  Liquidity by chain:   Robinhood Chain $19.4M
+  Most liquid:          SPY $3.2M, NVDA $2.1M, CRCL $1.7M, USO $1.5M, QQQ $1.2M, ANT $976K, MSTR
+                        $839K, GOOGL $656K, META $535K, HIMS $516K
+  DEX venues:           Uniswap on Robinhood Chain ($18.7M), Aerodrome Slipstream on Robinhood Chain
+                        ($535K), Ramses on Robinhood Chain ($182K), Unlabeled pool on Robinhood
+                        Chain ($5K)
+  Paired against:       USDG ($12.0M), SPY ($2.8M), WETH ($1.5M), GOOGL ($656K), AMZN ($383K), TSM
+                        ($294K)
+  Centralized venues:   Robinhood app (not tracked by bb).
+  Known gaps:           Robinhood Chain only. Tokens without a DEX pool are missed.
+  Sources:              https://www.quicknode.com/guides/robinhood/read-stock-tokens-data-onchain
+
+  Ticker list:          robinhood-tickers.txt
+
+NOTES
+  - 
+  - 
+  - 
+
+####################################################################################################
+# BINANCE BSTOCKS
+####################################################################################################
+
+INFO
+  Issuer:               BTech Holdings (part of Binance)
+  Token type:           1:1 share-backed tokens
+  Ticker format:        <TICKER>B, e.g. NVDAB
+  Chains:               BNB Chain (97)
+  Stocks covered:       97 stocks, 97 deployments
+  Token standard:       BEP-20 / BEP-677 with uiMultiplier() on BNB Chain.
+  Share structure:      shares = balance × uiMultiplier().
+  What you own:         Backed 1:1 by a US share held at a regulated custodian (BTech Holdings, part
+                        of Binance).
+  Dividends:            Reinvested automatically after 30% US tax withholding: your share count
+                        grows.
+  Splits:               Your share count adjusts automatically.
+  Redemption:           Convertible 1:1 with the stock on Binance.
+  Shareholder rights:   Unknown (not documented in bb’s sources).
+  Official list:        Binance announcements name some addresses; the rest are found on
+                        DexScreener.
+  Verification in bb:   Accepted when the contract fingerprint matches IBITB from Binance’s
+                        announcement.
+  Liquidity:            $13.8M in DEX pools, $16.0M traded in 24h. 37 tokens with at least $10K
+                        liquidity, 76 with any pool.
+  Liquidity by chain:   BNB Chain $13.8M
+  Most liquid:          NVDA $3.6M, BABA $2.5M, GOOGL $1.2M, SPCX $811K, QQQ $683K, SKHY $624K, TSLA
+                        $564K, CRCL $505K, SOXL $279K, EWJ $243K
+  DEX venues:           PancakeSwap on BNB Chain ($12.9M), Uniswap on BNB Chain ($553K), Metric on
+                        BNB Chain ($264K)
+  Paired against:       USDT ($12.4M), WBNB ($788K), BNCB ($505K), Yao ($8K), USD1L ($6K), JPF ($3K)
+  Centralized venues:   Binance (convertible 1:1 with the stock).
+  Known gaps:           Tokens without a DEX pool are missed.
+  Sources:              https://www.binance.com/en/support/announcement/detail/2c0c92ed15ac42d1b14bb1eac00d22bb
+
+  Ticker list:          bstocks-tickers.txt
+
+NOTES
+  - 
+  - 
+  - 
+
+####################################################################################################
+# DINARI DSHARES
+####################################################################################################
+
+INFO
+  Issuer:               Dinari
+  Token type:           1:1 share-backed tokens (dShares)
+  Ticker format:        <TICKER>.d
+  Chains:               None in bb.
+  Stocks covered:       None in bb.
+  Token standard:       Not tracked by bb yet.
+  Share structure:      1 token = 1 share.
+  What you own:         Backed 1:1 by a share bought through a broker for each token minted.
+  Dividends:            Paid out separately in USD+.
+  Splits:               Trading pauses briefly while balances are adjusted.
+  Redemption:           Unknown (not documented in bb’s sources).
+  Shareholder rights:   Unknown (not documented in bb’s sources).
+  Official list:        None public; Dinari’s API needs an enterprise key.
+  Verification in bb:   None yet.
+  Liquidity:            Not tracked.
+  DEX venues:           Not tracked.
+  Centralized venues:   Not tracked by bb.
+  Known gaps:           Not in bb’s registry.
+  Sources:              https://docs.dinari.com/docs/what-is-dshare.md
+                        https://docs.dinari.com/docs/dividend-payments.md
+
+  Ticker list:          None yet.
+
+NOTES
+  - 
+  - 
+  - 
+
+####################################################################################################
+# OTHER ISSUERS (not tracked by bb yet)
+####################################################################################################
+
+NOTES
+  - 
+  - 
+  - 

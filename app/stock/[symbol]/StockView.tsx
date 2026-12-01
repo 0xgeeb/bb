@@ -112,7 +112,9 @@ function IssuerCards({ stock }: { stock: StockDetail }) {
           <article key={i.key} className="space-y-3 rounded-[3px] bg-surface p-4 ring-1 ring-line">
             <h3 className="flex items-center gap-2 font-medium">
               <span className="size-2.5 rounded-full" style={{ background: issuerColor(i.key) }} aria-hidden />
-              {i.name}
+              <Link href={`/issuers/${i.key}`} className="hover:text-cobalt">
+                {i.name}
+              </Link>
             </h3>
             <dl className="space-y-2 text-sm">
               {(

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useAppKit } from '@reown/appkit/react';
 import { useWalletAuth } from '@/lib/useWalletAuth';
 import { Button, Notice } from '@/components/ui';
@@ -39,7 +40,12 @@ export function Home({ signedIn }: { signedIn: boolean }) {
         <span className="text-sm text-muted">Signing in costs nothing and sends no transaction.</span>
       </div>
 
-      <p className="text-sm text-muted">Reads tokens from {ISSUERS.slice(0, -1).join(', ')} and {ISSUERS[ISSUERS.length - 1]}.</p>
+      <p className="text-sm text-muted">
+        Reads tokens from {ISSUERS.slice(0, -1).join(', ')} and {ISSUERS[ISSUERS.length - 1]}.{' '}
+        <Link href="/issuers" className="text-cobalt hover:underline">
+          Compare the issuers
+        </Link>
+      </p>
 
       <TopStocks />
     </section>

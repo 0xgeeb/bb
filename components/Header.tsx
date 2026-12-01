@@ -19,6 +19,7 @@ export function Header() {
     { href: '/', label: 'Portfolio' },
     { href: '/activity', label: 'Activity' },
     { href: '/wallets', label: 'Wallets' },
+    { href: '/issuers', label: 'Issuers' },
   ];
 
   return (
@@ -31,7 +32,7 @@ export function Header() {
           {signedIn && (
             <nav className="flex gap-3 text-sm sm:gap-5">
               {nav.map((n) => (
-                <Link key={n.href} href={n.href} aria-current={pathname === n.href ? 'page' : undefined} className={pathname === n.href ? 'text-ink' : 'text-muted hover:text-ink'}>
+                <Link key={n.href} href={n.href} aria-current={pathname === n.href ? 'page' : undefined} className={pathname === n.href || (n.href !== '/' && pathname.startsWith(n.href + '/')) ? 'text-ink' : 'text-muted hover:text-ink'}>
                   {n.label}
                 </Link>
               ))}

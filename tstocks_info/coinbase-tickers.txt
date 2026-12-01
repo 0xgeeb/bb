@@ -1,0 +1,877 @@
+====================================================================================================
+COINBASE TOKENIZED STOCKS: TICKERS
+====================================================================================================
+435 stocks, 435 deployments. Generated 2026-12-01. Facts and notes: issuers.txt.
+Each stock: TICKER  SYMBOL  Company  liquidity, then its address on each chain.
+An "EVM (n chains)" line is one address deployed on each of those chains.
+
+AAL     AALc        American Airlines                         no pool
+    Base: 0xb2000000000000000000004feb8d277dd14b08bb
+AAOI    AAOIc       Applied Optoelectronics                   liq $3K
+    Base: 0xb200000000000000000000cf36d05963a3e2205c
+AAP     AAPc        Advance Auto Parts, Inc.                  no pool
+    Base: 0xb200000000000000000000b576d2d93de1e93c8e
+AAPL    AAPLc       Apple                                     liq $423K
+    Base: 0xb200000000000000000000c2e324d24d7eecd1fb
+ABNB    ABNBc       Airbnb                                    no pool
+    Base: 0xb200000000000000000000045beafafbe0dc7664
+ABSI    ABSIc       Absci Corporation                         no pool
+    Base: 0xb20000000000000000000010718397aca876a20a
+ABT     ABTc        Abbott                                    no pool
+    Base: 0xb200000000000000000000d6351d2eb7ed29bf0b
+ACHR    ACHRc       Archer Aviation Inc.                      no pool
+    Base: 0xb2000000000000000000008a494d531d88cf55d6
+ACI     ACIc        Albertsons Companies                      no pool
+    Base: 0xb200000000000000000000964eed57d188766e55
+ACMR    ACMRc       ACM Research, Inc.                        no pool
+    Base: 0xb200000000000000000000bd0ea991ec5b5a8a03
+ADBE    ADBEc       Adobe                                     liq $299
+    Base: 0xb20000000000000000000034533ed3961f222cd4
+ADI     ADIc        Analog Devices                            no pool
+    Base: 0xb200000000000000000000c33e458d1f892a7917
+ADSK    ADSKc       Autodesk                                  no pool
+    Base: 0xb200000000000000000000aa6470078cc929cf50
+AEHR    AEHRc       Aehr Test Systems                         no pool
+    Base: 0xb2000000000000000000001775bd17f2289de527
+AEO     AEOc        American Eagle Outfitters                 no pool
+    Base: 0xb2000000000000000000006064f8ec027f042294
+AFRM    AFRMc       Affirm                                    no pool
+    Base: 0xb200000000000000000000896d4cf2f1866d9bce
+AI      AIc         C3.ai                                     no pool
+    Base: 0xb20000000000000000000072b5c2b2d18ee8a2a5
+ALAB    ALABc       Astera Labs                               no pool
+    Base: 0xb200000000000000000000476c5a355abe1a2794
+ALL     ALLc        Allstate                                  no pool
+    Base: 0xb2000000000000000000009b05748ece723cc6a6
+ALNT    ALNTc       Allient Inc.                              no pool
+    Base: 0xb20000000000000000000011eea811eaedb29156
+AMAT    AMATc       Applied Materials, Inc.                   no pool
+    Base: 0xb2000000000000000000009c1a6794874ddab197
+AMC     AMCc        AMC Entertainment                         no pool
+    Base: 0xb200000000000000000000cd7e6b8042cb7c2bb5
+AMD     AMDc        AMD                                       liq $23K
+    Base: 0xb2000000000000000000000d8ce462e99ee7a47b
+AMGN    AMGNc       Amgen                                     no pool
+    Base: 0xb20000000000000000000049d38a179c97e33381
+AMKR    AMKRc       Amkor Technology                          no pool
+    Base: 0xb2000000000000000000002c8b0e3d7ff26f81a0
+AMPX    AMPXc       Amprius Technologies, Inc.                no pool
+    Base: 0xb2000000000000000000007c7088757cb3703648
+AMZN    AMZNc       Amazon.com                                liq $29K
+    Base: 0xb200000000000000000000d9192b6b456483c2e8
+ANET    ANETc       Arista Networks, Inc.                     no pool
+    Base: 0xb200000000000000000000e71d4e45d1421251cb
+ANF     ANFc        Abercrombie & Fitch Co.                   no pool
+    Base: 0xb20000000000000000000019641b253b3e2c8a24
+ANNX    ANNXc       Annexon, Inc.                             no pool
+    Base: 0xb200000000000000000000473f033036350312da
+ANT     ANTc        Anthropic                                 liq $122K
+    Base: 0xb20000000000000000000016e38fd364d271ba28
+APLD    APLDc       Applied Digital Corporation               no pool
+    Base: 0xb2000000000000000000007cbdf8fa3861e51721
+APP     APPc        AppLovin                                  no pool
+    Base: 0xb20000000000000000000006f910a0e7bbd3c168
+ARM     ARMc        ARM                                       liq $49K
+    Base: 0xb20000000000000000000026215d755356e5043f
+ASST    ASSTc       Strive, Inc.                              no pool
+    Base: 0xb2000000000000000000002cd78d7c981e97c330
+ASTS    ASTSc       AST SpaceMobile                           liq $7
+    Base: 0xb200000000000000000000b1a29cf17a1819288a
+AUR     AURc        Aurora Innovation                         no pool
+    Base: 0xb200000000000000000000cf62d7125cc77d2f96
+AVAV    AVAVc       AeroVironment                             no pool
+    Base: 0xb200000000000000000000d0d00a5e1f2d2eb61a
+AVGO    AVGOc       Broadcom                                  liq $10K
+    Base: 0xb200000000000000000000fc737aea6196ab5a4c
+AXON    AXONc       Axon Enterprise                           no pool
+    Base: 0xb2000000000000000000004cc3e96ceb78541d33
+AXP     AXPc        American Express                          no pool
+    Base: 0xb2000000000000000000009cfe164a21cb5a11c5
+AXTI    AXTIc       AXT                                       no pool
+    Base: 0xb200000000000000000000a640ec8c1de0efb484
+BA      BAc         Boeing                                    no pool
+    Base: 0xb200000000000000000000fd10d35a781efb5c2f
+BAC     BACc        Bank of America                           no pool
+    Base: 0xb200000000000000000000e3e784cdf88df2959d
+BALL    BALLc       Ball                                      no pool
+    Base: 0xb200000000000000000000747bffa52fe2c2510b
+BBAI    BBAIc       BigBear.ai Holdings, Inc.                 no pool
+    Base: 0xb200000000000000000000898ed394469db1845c
+BE      BEc         Bloom Energy                              liq $217K
+    Base: 0xb20000000000000000000016f9dfe862feba122b
+BEAM    BEAMc       Beam Therapeutics Inc.                    no pool
+    Base: 0xb200000000000000000000da21e7163dc02c0616
+BIDU    BIDUc       Baidu                                     liq $46K
+    Base: 0xb200000000000000000000d2b7d9aee52f6c6bef
+BIIB    BIIBc       Biogen                                    no pool
+    Base: 0xb20000000000000000000077bbd6469ecfe8c0b4
+BILI    BILIc       Bilibili                                  liq $46K
+    Base: 0xb200000000000000000000ca7c6d1438e7245eb6
+BILL    BILLc       BILL                                      no pool
+    Base: 0xb2000000000000000000005d391f5778c856a625
+BIRD    BIRDc       Smartbird, Inc.                           no pool
+    Base: 0xb200000000000000000000535fe96f18204bfd96
+BJ      BJc         BJ's Wholesale Club                       no pool
+    Base: 0xb200000000000000000000082f7fea8f2ee8f438
+BKSY    BKSYc       BlackSky Technology Inc.                  no pool
+    Base: 0xb200000000000000000000bc4d895df1eeed1d06
+BLNK    BLNKc       Blink Charging Co.                        no pool
+    Base: 0xb2000000000000000000004ec7c19212979672f9
+BMNR    BMNRc       Bitmine                                   no pool
+    Base: 0xb200000000000000000000ea2df44a307cab279c
+BNC     BNCc        BNB Standard Corporation                  no pool
+    Base: 0xb2000000000000000000008c1bad82fa061f818a
+BOOT    BOOTc       Boot Barn Holdings, Inc.                  no pool
+    Base: 0xb2000000000000000000003e5e2892158e25dd7b
+BOX     BOXc        Box, Inc.                                 no pool
+    Base: 0xb200000000000000000000fe850d3b1339314e46
+BRK-B   BRK.Bc      Berkshire Hathaway                        liq $303
+    Base: 0xb20000000000000000000024170488e788cbbcb4
+BROS    BROSc       Dutch Bros                                no pool
+    Base: 0xb2000000000000000000001ecfaccd9047d3b544
+BUD     BUDc        Anheuser-Busch InBev SA/NV                liq $51K
+    Base: 0xb200000000000000000000c36ce081dd09e86ca2
+BW      BWc         Babcock & Wilcox Enterprises, Inc.        no pool
+    Base: 0xb200000000000000000000f9274fe22c626373f2
+BX      BXc         Blackstone                                no pool
+    Base: 0xb200000000000000000000645c1ec509e4261682
+BYND    BYNDc       Beyond Meat, Inc.                         no pool
+    Base: 0xb200000000000000000000801830b13b8e493423
+BZFD    BZFDc       BuzzFeed, Inc.                            no pool
+    Base: 0xb20000000000000000000084b031036e4dc7515b
+CADL    CADLc       Candel Therapeutics, Inc.                 no pool
+    Base: 0xb200000000000000000000593460934fec1b43dc
+CAKE    CAKEc       Cheesecake Factory Inc                    no pool
+    Base: 0xb200000000000000000000f215e4c890cfb7176b
+CAN     CANc        Canaan Inc.                               no pool
+    Base: 0xb200000000000000000000f32d61ba597eddfbfd
+CAT     CATc        Caterpillar                               no pool
+    Base: 0xb2000000000000000000005de7f2e0aca219c070
+CAVA    CAVAc       Cava                                      no pool
+    Base: 0xb2000000000000000000001b6e407239eb31edcf
+CBRS    CBRSc       Cerebras Systems                          no pool
+    Base: 0xb200000000000000000000720133eedf525f93e2
+CC      CCc         The Chemours Company                      no pool
+    Base: 0xb200000000000000000000e359b2ca361e1905c9
+CEG     CEGc        Constellation Energy Corporation          no pool
+    Base: 0xb200000000000000000000da9874b62b55e791b5
+CELC    CELCc       Celcuity Inc.                             no pool
+    Base: 0xb2000000000000000000008f7ee7d4321cecf830
+CELH    CELHc       Celsius                                   no pool
+    Base: 0xb2000000000000000000004161b4168d03841511
+CGNX    CGNXc       Cognex                                    no pool
+    Base: 0xb2000000000000000000002451af655ae942308d
+CHPT    CHPTc       ChargePoint Holdings, Inc.                no pool
+    Base: 0xb2000000000000000000001ca01a48688ec7d3cc
+CHWY    CHWYc       Chewy                                     no pool
+    Base: 0xb200000000000000000000a5e12a1842dfcdb118
+CIEN    CIENc       Ciena                                     no pool
+    Base: 0xb2000000000000000000008258e8647cea5f4a19
+CIFR    CIFRc       Cipher Digital Inc.                       no pool
+    Base: 0xb200000000000000000000690275843b6e246286
+CLF     CLFc        Cleveland-Cliffs                          no pool
+    Base: 0xb200000000000000000000bf75a42183508f2614
+CLOV    CLOVc       Clover Health Investments, Corp.          no pool
+    Base: 0xb20000000000000000000055e63c4c1cdc6b7a36
+CLSK    CLSKc       CleanSpark                                no pool
+    Base: 0xb200000000000000000000fa63cfff5c794dbb95
+CMCSA   CMCSAc      Comcast                                   no pool
+    Base: 0xb2000000000000000000003bd46dbde905508b16
+CMG     CMGc        Chipotle Mexican Grill                    no pool
+    Base: 0xb200000000000000000000e4a60215e10d6d8c2b
+COHR    COHRc       Coherent                                  no pool
+    Base: 0xb200000000000000000000a8c925f62e6d194715
+COHU    COHUc       Cohu, Inc.                                no pool
+    Base: 0xb20000000000000000000007b4fcc48e2d70dcc6
+COMP    COMPc       Compass, Inc.                             no pool
+    Base: 0xb200000000000000000000a1d16a625a68f38811
+COP     COPc        ConocoPhillips                            no pool
+    Base: 0xb200000000000000000000ec622942b76a2d3b21
+CORZ    CORZc       Core Scientific                           no pool
+    Base: 0xb2000000000000000000001aaa9010cd65f82c5e
+CPNG    CPNGc       Coupang                                   no pool
+    Base: 0xb20000000000000000000038e9982fe875b7e066
+CRCL    CRCLc       Circle                                    liq $10K
+    Base: 0xb20000000000000000000019f6e7c675b73c2e4d
+CRM     CRMc        Salesforce                                no pool
+    Base: 0xb2000000000000000000006432a3a7991e718dbb
+CRMD    CRMDc       CorMedix Inc.                             no pool
+    Base: 0xb200000000000000000000386f243773d48a4be7
+CROX    CROXc       Crocs                                     no pool
+    Base: 0xb200000000000000000000431a5c1e48e3b1d130
+CRVS    CRVSc       Corvus Pharmaceuticals, Inc.              no pool
+    Base: 0xb200000000000000000000cf9b4854beb312e351
+CRWD    CRWDc       CrowdStrike                               no pool
+    Base: 0xb200000000000000000000a0de75786c9f8fc58c
+CRWV    CRWVc       CoreWeave                                 liq $153
+    Base: 0xb200000000000000000000f111184a74720787e6
+CSCO    CSCOc       Cisco                                     no pool
+    Base: 0xb20000000000000000000015776ea82655c4f034
+CVNA    CVNAc       Carvana                                   no pool
+    Base: 0xb200000000000000000000ffb10718f880a48274
+CVX     CVXc        Chevron                                   no pool
+    Base: 0xb2000000000000000000003bf350e420c13e431a
+DASH    DASHc       DoorDash                                  no pool
+    Base: 0xb200000000000000000000bf391678bf2e38cedb
+DAVE    DAVEc       Dave Inc.                                 no pool
+    Base: 0xb2000000000000000000009bba9a926f19cff8e7
+DDOG    DDOGc       Datadog                                   no pool
+    Base: 0xb2000000000000000000002c99976e240ed773e6
+DECK    DECKc       Deckers Outdoor                           no pool
+    Base: 0xb200000000000000000000b85fff48d4a26c3145
+DELL    DELLc       Dell Technologies Inc.                    no pool
+    Base: 0xb20000000000000000000050fe6d1ef35b02e8fd
+DHR     DHRc        Danaher                                   no pool
+    Base: 0xb2000000000000000000001bcf0441201d513fa5
+DIS     DISc        The Walt Disney                           no pool
+    Base: 0xb2000000000000000000000bd75bf439a38bf7df
+DJT     DJTc        Trump Media & Technology Group            liq $11
+    Base: 0xb200000000000000000000428e3a3eebbb20692b
+DKS     DKSc        Dick's Sporting Goods                     no pool
+    Base: 0xb2000000000000000000008463bf2557b483abf9
+DNA     DNAc        Ginkgo Bioworks Holdings, Inc.            no pool
+    Base: 0xb200000000000000000000cc17eea8c9495e1499
+DNUT    DNUTc       Krispy Kreme                              no pool
+    Base: 0xb2000000000000000000005c41b0018612629072
+DOCN    DOCNc       DigitalOcean                              no pool
+    Base: 0xb20000000000000000000005befa57b9b871e737
+DRI     DRIc        Darden Restaurants                        no pool
+    Base: 0xb2000000000000000000008451db06977def7b3a
+DUOL    DUOLc       Duolingo                                  liq $5
+    Base: 0xb200000000000000000000a613d12deafbbb1db7
+EAT     EATc        Brinker International, Inc.               no pool
+    Base: 0xb200000000000000000000808e9cca9ed8e4da61
+EBAY    EBAYc       eBay                                      no pool
+    Base: 0xb2000000000000000000007578836b0ff7780eb4
+ELF     ELFc        e.l.f. Beauty                             no pool
+    Base: 0xb2000000000000000000006b7f6966ee0453e251
+EMR     EMRc        Emerson Electric                          no pool
+    Base: 0xb200000000000000000000fcd9c2a4ee4a2b5481
+ENPH    ENPHc       Enphase Energy                            no pool
+    Base: 0xb2000000000000000000007a90b2d9ed101035a8
+ENVX    ENVXc       Enovix Corporation                        no pool
+    Base: 0xb200000000000000000000bbc68170eb0b049e42
+ES      ESc         Eversource Energy                         no pool
+    Base: 0xb200000000000000000000e90b1ac2da02106417
+ETSY    ETSYc       Etsy                                      no pool
+    Base: 0xb200000000000000000000ba75b2046aad1c0a13
+EVER    EVERc       EverQuote, Inc.                           no pool
+    Base: 0xb200000000000000000000ad4ca95ce451578243
+EXEL    EXELc       Exelixis                                  no pool
+    Base: 0xb200000000000000000000a396b64e3df80d5f0f
+F       Fc          Ford Motor                                no pool
+    Base: 0xb200000000000000000000ce4f8fc7ba5ca0359b
+FIG     FIGc        Figma                                     no pool
+    Base: 0xb2000000000000000000003fa80315bfd87efed8
+FIGR    FIGRc       Figure Technology Solutions               no pool
+    Base: 0xb2000000000000000000005a41bef59807119850
+FIGS    FIGSc       FIGS, Inc.                                no pool
+    Base: 0xb2000000000000000000003ebe6a3a1df07db619
+FIZZ    FIZZc       National Beverage Corp.                   no pool
+    Base: 0xb200000000000000000000ee6fd7de967ea1a0dc
+FLNC    FLNCc       Fluence Energy                            no pool
+    Base: 0xb200000000000000000000695b10dd3e1b0ea070
+FLY     FLYc        Firefly Aerospace                         no pool
+    Base: 0xb2000000000000000000004fc7a0c25178a0d633
+FMC     FMCc        FMC Corporation                           no pool
+    Base: 0xb2000000000000000000002756093a39e13e08c6
+FOUR    FOURc       Shift4 Payments                           no pool
+    Base: 0xb2000000000000000000008c02be39ba2cbda822
+FPS     FPSc        Forgent Power Solutions                   no pool
+    Base: 0xb20000000000000000000095528fb26ac48bda96
+FSLR    FSLRc       First Solar                               no pool
+    Base: 0xb200000000000000000000b096f2f6021ac39617
+FUBO    FUBOc       FuboTV Inc.                               no pool
+    Base: 0xb200000000000000000000ffada41c4ed20b8d0f
+FUN     FUNc        Six Flags Entertainment Corporation       no pool
+    Base: 0xb2000000000000000000000199ae48796c61909e
+FWDI    FWDIc       Forward Industries                        no pool
+    Base: 0xb2000000000000000000001e838d4beb66cf8fb7
+GAME    GAMEc       GameSquare Holdings, Inc.                 no pool
+    Base: 0xb2000000000000000000005550e8506124236271
+GAP     GAPc        Gap                                       no pool
+    Base: 0xb200000000000000000000bba79a25edfd4b66c0
+GE      GEc         GE Aerospace                              no pool
+    Base: 0xb200000000000000000000f5049c6a6f3a47348d
+GEMI    GEMIc       Gemini Space Station, Inc.                no pool
+    Base: 0xb2000000000000000000009c52748e1d1cbd5fd6
+GERN    GERNc       Geron Corporation                         no pool
+    Base: 0xb2000000000000000000008310362a22b2f33304
+GILD    GILDc       Gilead Sciences                           no pool
+    Base: 0xb200000000000000000000acccfe56da68b19a0d
+GLW     GLWc        Corning                                   no pool
+    Base: 0xb2000000000000000000008c06c1b3e7590ac982
+GLXY    GLXYc       Galaxy Digital                            no pool
+    Base: 0xb2000000000000000000006de7888c3fffd803ac
+GME     GMEc        Gamestop                                  liq $273
+    Base: 0xb2000000000000000000007790ed6e48e06ed935
+GOOGL   GOOGLc      Alphabet                                  liq $1.7M
+    Base: 0xb2000000000000000000002d0ba3164cc74f58b7
+GPRO    GPROc       GoPro                                     no pool
+    Base: 0xb200000000000000000000f0e13d9c1cdfd211c8
+GRPN    GRPNc       Groupon                                   no pool
+    Base: 0xb2000000000000000000004637e5a787885c720d
+GS      GSc         Goldman Sachs                             no pool
+    Base: 0xb200000000000000000000a82a0c88dd258ed141
+GSAT    GSATc       Globalstar                                no pool
+    Base: 0xb2000000000000000000007e032680bad472032f
+GT      GTc         The Goodyear Tire & Rubber Company        no pool
+    Base: 0xb200000000000000000000264d3a9dea68aa6631
+GTLB    GTLBc       GitLab                                    no pool
+    Base: 0xb200000000000000000000df14b76c292a32982d
+HD      HDc         Home Depot                                no pool
+    Base: 0xb200000000000000000000b11c7e7295fe11fba7
+HE      HEc         Hawaiian Electric Industries, Inc.        no pool
+    Base: 0xb200000000000000000000d2a1ee1f57be718e71
+HIMS    HIMSc       Hims & Hers                               liq $270K
+    Base: 0xb20000000000000000000043a599976181bcf336
+HOG     HOGc        Harley-Davidson                           no pool
+    Base: 0xb2000000000000000000001faa7fa5ef4184ede5
+HON     HONc        Honeywell                                 no pool
+    Base: 0xb200000000000000000000ab665a0775e19f0dc5
+HOOD    HOODc       Robinhood                                 liq $8K
+    Base: 0xb2000000000000000000006f944897540579d3f2
+HPE     HPEc        Hewlett Packard Enterprise                no pool
+    Base: 0xb200000000000000000000d8aeccf70906ab125d
+HPQ     HPQc        HP                                        no pool
+    Base: 0xb2000000000000000000009a3602cf5d020afa98
+HRB     HRBc        H&R Block                                 no pool
+    Base: 0xb2000000000000000000003c5564b8161680c86d
+HSAI    HSAIc       Hesai Group                               liq $51K
+    Base: 0xb200000000000000000000f3049f4aa834b23b64
+HSY     HSYc        The Hershey                               no pool
+    Base: 0xb200000000000000000000f327a373aa86ac86a8
+HTZ     HTZc        Hertz Global                              liq $1
+    Base: 0xb2000000000000000000002601c5c94f435da168
+HUBS    HUBSc       HubSpot                                   no pool
+    Base: 0xb2000000000000000000002505cadf02c8a515ed
+HUT     HUTc        Hut 8                                     no pool
+    Base: 0xb2000000000000000000006ee1c139a723872e09
+HYMC    HYMCc       Hycroft Mining Holding Corporation        no pool
+    Base: 0xb200000000000000000000fbc17101e786511a5e
+IBM     IBMc        International Business Machines           no pool
+    Base: 0xb2000000000000000000009db9ea88c3583b1ec8
+IBRX    IBRXc       ImmunityBio                               no pool
+    Base: 0xb20000000000000000000077d13d6c79b6c11c5a
+INCY    INCYc       Incyte                                    no pool
+    Base: 0xb200000000000000000000a2fda6767891924f2d
+INFQ    INFQc       Infleqtion                                no pool
+    Base: 0xb200000000000000000000b387255897c96fa9b1
+INFY    INFYc       Infosys Limited                           liq $52K
+    Base: 0xb200000000000000000000f6b0417af5f52341fc
+INTC    INTCc       Intel                                     liq $11K
+    Base: 0xb2000000000000000000004aff16039ba04bdfbc
+INTU    INTUc       Intuit                                    no pool
+    Base: 0xb200000000000000000000989432cd85947ee845
+IONQ    IONQc       IonQ                                      no pool
+    Base: 0xb20000000000000000000058f143099d5f79b0ec
+IONS    IONSc       Ionis Pharmaceuticals                     no pool
+    Base: 0xb2000000000000000000001997390508a5617d47
+IOT     IOTc        Samsara                                   no pool
+    Base: 0xb200000000000000000000828945c9970fe196b3
+IRON    IRONc       Disc Medicine, Inc.                       no pool
+    Base: 0xb200000000000000000000bfeabea0524c94af03
+ISRG    ISRGc       Intuitive Surgical                        no pool
+    Base: 0xb2000000000000000000002f7bd112b645574214
+IT      ITc         Gartner                                   no pool
+    Base: 0xb20000000000000000000042cbbae483635c3774
+JACK    JACKc       Jack In The Box                           no pool
+    Base: 0xb200000000000000000000b44f193b3ffdf17037
+JBLU    JBLUc       JetBlue Airways Corporation               no pool
+    Base: 0xb20000000000000000000064832d0d2d38e2f4fc
+JNJ     JNJc        Johnson & Johnson                         no pool
+    Base: 0xb20000000000000000000090658e3f9b29e2f5c2
+JPM     JPMc        JPMorgan Chase                            no pool
+    Base: 0xb200000000000000000000fde956536a25725156
+KD      KDc         Kyndryl                                   no pool
+    Base: 0xb200000000000000000000a8fff5b07c6c45a5d2
+KLAC    KLACc       KLA Corporation                           no pool
+    Base: 0xb200000000000000000000dba9e310296c1066c0
+KMB     KMBc        Kimberly-Clark                            no pool
+    Base: 0xb200000000000000000000a8f1c97d05a15e89e2
+KO      KOc         Coca-Cola                                 liq $7K
+    Base: 0xb200000000000000000000ffef181db6dc5ed6a3
+KODK    KODKc       Eastman Kodak Company                     no pool
+    Base: 0xb200000000000000000000a63e35e673e3776b88
+KRMN    KRMNc       Karman                                    no pool
+    Base: 0xb200000000000000000000a70e43dff7acc203b0
+KSS     KSSc        Kohl's Corporation                        no pool
+    Base: 0xb200000000000000000000105a1f43ff3605c5de
+KTOS    KTOSc       Kratos Defense & Security Solutions       no pool
+    Base: 0xb200000000000000000000e47c019ec313aad347
+KURA    KURAc       Kura Oncology, Inc.                       no pool
+    Base: 0xb2000000000000000000006b1e307720e41ea08c
+LCID    LCIDc       Lucid                                     no pool
+    Base: 0xb20000000000000000000081050ac3d4395df527
+LEU     LEUc        Centrus Energy Corp.                      no pool
+    Base: 0xb200000000000000000000fab55ad3773f2c8ef1
+LFMD    LFMDc       LifeMD, Inc.                              no pool
+    Base: 0xb200000000000000000000db15c02e133a9dab99
+LI      LIc         Li Auto Inc.                              liq $51K
+    Base: 0xb200000000000000000000d61efd9f54a23ef9eb
+LITE    LITEc       Lumentum Holdings Inc.                    liq $221K
+    Base: 0xb200000000000000000000eda6c2c6f11e0f838f
+LLY     LLYc        Eli Lilly                                 liq $3K
+    Base: 0xb200000000000000000000f1a0f91e34892e4718
+LOVE    LOVEc       The Lovesac Company                       no pool
+    Base: 0xb200000000000000000000c3e498043bb44e8cbf
+LRCX    LRCXc       Lam Research Corporation                  no pool
+    Base: 0xb20000000000000000000034975347ff1848aab9
+LULU    LULUc       lululemon                                 no pool
+    Base: 0xb200000000000000000000989dc22d3656717734
+LUNR    LUNRc       Intuitive Machines                        no pool
+    Base: 0xb200000000000000000000674e1325dbdf06b309
+LUV     LUVc        Southwest Airlines                        no pool
+    Base: 0xb200000000000000000000d5c0393796e92fcab0
+LWLG    LWLGc       Lightwave Logic, Inc.                     no pool
+    Base: 0xb200000000000000000000ba4309e1e35bc09f54
+LYFT    LYFTc       Lyft                                      no pool
+    Base: 0xb20000000000000000000005717baa337022c782
+LYV     LYVc        Live Nation Entertainment                 no pool
+    Base: 0xb2000000000000000000001347ccd9e83d5bf3e0
+MARA    MARAc       MARA                                      no pool
+    Base: 0xb200000000000000000000a310e034e09186fb2d
+MCD     MCDc        McDonald's                                liq $222K
+    Base: 0xb200000000000000000000d2f4cf2f7debb244bb
+MDB     MDBc        MongoDB                                   no pool
+    Base: 0xb20000000000000000000086fffb23cbfbb1f1d8
+MDGL    MDGLc       Madrigal Pharmaceuticals                  no pool
+    Base: 0xb2000000000000000000008d426f3543babee7bb
+MED     MEDc        Medifast, Inc.                            no pool
+    Base: 0xb200000000000000000000c7d6120c543159ac73
+META    METAc       Meta                                      liq $1.3M
+    Base: 0xb2000000000000000000008bc8786b856e61707c
+MIR     MIRc        Mirion Technologies, Inc.                 no pool
+    Base: 0xb20000000000000000000009614107be6f562ba8
+MNST    MNSTc       Monster                                   no pool
+    Base: 0xb2000000000000000000005bcde0a6926919fef9
+MP      MPc         MP Materials                              no pool
+    Base: 0xb2000000000000000000003958003d801724f9d3
+MRK     MRKc        Merck                                     no pool
+    Base: 0xb200000000000000000000241fe94fe97fcbf034
+MRNA    MRNAc       Moderna                                   liq $233K
+    Base: 0xb200000000000000000000e215e9b76ecba02468
+MRVL    MRVLc       Marvell                                   liq $18K
+    Base: 0xb200000000000000000000ec3c4c7395cc609813
+MSFT    MSFTc       Microsoft                                 liq $421K
+    Base: 0xb200000000000000000000ab99cfa739e253872b
+MSTR    MSTRc       MicroStrategy                             liq $114K
+    Base: 0xb2000000000000000000004884b426556b92883d
+MTN     MTNc        Vail Resorts                              no pool
+    Base: 0xb200000000000000000000ee80a37e1f888644b3
+MU      MUc         Micron Technology                         liq $25K
+    Base: 0xb200000000000000000000fd2f87532b90095211
+MVIS    MVISc       MicroVision, Inc.                         no pool
+    Base: 0xb2000000000000000000001bcf8e5022d7f61919
+NCNO    NCNOc       nCino, Inc.                               no pool
+    Base: 0xb200000000000000000000be12213c22be20bd15
+NDSN    NDSNc       Nordson                                   no pool
+    Base: 0xb2000000000000000000005b1e5ad3c6aeabeddd
+NEM     NEMc        Newmont                                   no pool
+    Base: 0xb2000000000000000000003aa0410688baf4da88
+NEXT    NEXTc       NextDecade Corporation                    no pool
+    Base: 0xb2000000000000000000007c92881e458338b34d
+NFLX    NFLXc       Netflix                                   liq $10K
+    Base: 0xb20000000000000000000058b8c947e44011dfe6
+NIO     NIOc        NIO Inc.                                  liq $57K
+    Base: 0xb2000000000000000000002d2b5dc53c61f1ba06
+NKE     NKEc        Nike                                      no pool
+    Base: 0xb20000000000000000000071f6c75c5892b09beb
+NKTR    NKTRc       Nektar Therapeutics                       no pool
+    Base: 0xb2000000000000000000009b6d9e39d1667cabe1
+NN      NNc         NextNav Inc.                              no pool
+    Base: 0xb2000000000000000000005d6afb89705cd203ea
+NNE     NNEc        Nano Nuclear Energy                       no pool
+    Base: 0xb20000000000000000000069d694d397b9388dac
+NOC     NOCc        Northrop Grumman                          no pool
+    Base: 0xb200000000000000000000c5b17c065e5378d2a5
+NOK     NOKc        Nokia Corporation                         liq $533
+    Base: 0xb2000000000000000000005ac674f707e357409c
+NOW     NOWc        ServiceNow                                liq $1K
+    Base: 0xb20000000000000000000082cd2c7801305808df
+NRG     NRGc        NRG Energy                                no pool
+    Base: 0xb2000000000000000000008ce554342c043602a4
+NRGV    NRGVc       Energy Vault Holdings, Inc.               no pool
+    Base: 0xb2000000000000000000003ac3d02891f0fc785e
+NTAP    NTAPc       NetApp                                    no pool
+    Base: 0xb200000000000000000000e6d729a9705303bd2b
+NTLA    NTLAc       Intellia Therapeutics                     no pool
+    Base: 0xb20000000000000000000054a4a3659b55272125
+NUVB    NUVBc       Nuvation Bio Inc.                         no pool
+    Base: 0xb2000000000000000000000de6a780902db4ec09
+NVAX    NVAXc       Novavax Inc                               liq $4
+    Base: 0xb200000000000000000000c597c476fcf9aed3a8
+NVDA    NVDAc       NVIDIA                                    liq $2.1M
+    Base: 0xb20000000000000000000078ee7ce2fe4908108c
+NVO     NVOc        Novo Nordisk                              liq $37
+    Base: 0xb2000000000000000000008d5328e9208773dc58
+NVTS    NVTSc       Navitas Semiconductor Corporation         no pool
+    Base: 0xb2000000000000000000002a0ec8f8861ce98983
+OKLO    OKLOc       Oklo                                      no pool
+    Base: 0xb2000000000000000000009188edfd2fcc8cc81e
+OKTA    OKTAc       Okta                                      no pool
+    Base: 0xb2000000000000000000002570652530a5e0f771
+OLLI    OLLIc       Ollie's Bargain Outlet                    no pool
+    Base: 0xb20000000000000000000097ca7d4003399c67e6
+OLMA    OLMAc       Olema Oncology, Inc.                      no pool
+    Base: 0xb200000000000000000000e27ee68303d79914f1
+OMER    OMERc       Omeros Corporation                        no pool
+    Base: 0xb200000000000000000000178d4c37485ea47ef6
+ON      ONc         ON Semiconductor                          no pool
+    Base: 0xb20000000000000000000085367ee92c15b5f613
+ONDS    ONDSc       Ondas                                     no pool
+    Base: 0xb200000000000000000000e7137ca231c5e35f25
+OPAD    OPADc       Offerpad Solutions Inc.                   no pool
+    Base: 0xb2000000000000000000003086b1355bd43e25da
+OPEN    OPENc       OPEN                                      no pool
+    Base: 0xb200000000000000000000259694b27bf052e7d7
+OPNW    OPNWc       OpenWorld, Inc.                           no pool
+    Base: 0xb2000000000000000000002a3e91e59ffc3ced94
+OPRA    OPRAc       Opera Limited                             no pool
+    Base: 0xb200000000000000000000fe6b283199e6bd432d
+ORCL    ORCLc       Oracle                                    liq $269K
+    Base: 0xb200000000000000000000347afba223d7b6b63c
+OUST    OUSTc       Ouster                                    no pool
+    Base: 0xb200000000000000000000314b9f5f580168766a
+OWL     OWLc        Blue Owl Capital                          no pool
+    Base: 0xb200000000000000000000b1e11478cdd89ef7b2
+PANW    PANWc       Palo Alto Networks                        no pool
+    Base: 0xb2000000000000000000008b934a18e189efe90f
+PATH    PATHc       UiPath                                    no pool
+    Base: 0xb2000000000000000000006d02167c4864e72bd2
+PCT     PCTc        PureCycle Technologies                    no pool
+    Base: 0xb200000000000000000000796c05dd2536c7f91c
+PDD     PDDc        PDD                                       liq $149
+    Base: 0xb200000000000000000000c8a7223510467d8563
+PENG    PENGc       Penguin Solutions                         no pool
+    Base: 0xb200000000000000000000ef65afe26a07bab24e
+PEP     PEPc        PepsiCo                                   no pool
+    Base: 0xb2000000000000000000006d1bc7faa266eb099d
+PFE     PFEc        Pfizer                                    liq $44
+    Base: 0xb20000000000000000000018fe7ec7d6dfeeb528
+PG      PGc         Procter & Gamble                          no pool
+    Base: 0xb200000000000000000000c25611c4bda138d298
+PINS    PINSc       Pinterest                                 no pool
+    Base: 0xb2000000000000000000001dfd8c413ecd6ec630
+PL      PLc         Planet Labs                               no pool
+    Base: 0xb200000000000000000000cb6b2f4e33f0471556
+PLAY    PLAYc       Dave & Buster’s Entertainment, Inc.       no pool
+    Base: 0xb20000000000000000000087d144f2c70cd1a5f6
+PLNT    PLNTc       Planet Fitness                            no pool
+    Base: 0xb20000000000000000000011b20aebe0bd567f1c
+PLTR    PLTRc       Palantir                                  liq $11K
+    Base: 0xb2000000000000000000007d16372840df4dabbe
+PLUG    PLUGc       Plug Power Inc.                           no pool
+    Base: 0xb200000000000000000000c6dbae193c95c4e056
+PM      PMc         Philip Morris                             no pool
+    Base: 0xb2000000000000000000008fc2a8c23cf5937b66
+PR      PRc         Permian Resources                         no pool
+    Base: 0xb200000000000000000000a0390525880c1ac72b
+PRME    PRMEc       Prime Medicine, Inc.                      no pool
+    Base: 0xb200000000000000000000351bd76098b359ada8
+PS      PSc         Pershing Square Inc.                      no pool
+    Base: 0xb200000000000000000000a071d80fa5b480c448
+PTON    PTONc       Peloton Interactive, Inc.                 no pool
+    Base: 0xb2000000000000000000009272a491812842aa84
+PUMP    PUMPc       ProPetro Holding Corp.                    no pool
+    Base: 0xb200000000000000000000e1b0b17fd671771813
+PURR    PURRc       Hyperliquid Strategies                    no pool
+    Base: 0xb20000000000000000000065ca0f772a5502e976
+PYPL    PYPLc       PayPal                                    no pool
+    Base: 0xb200000000000000000000450ad3abe5d4846c6e
+PZZA    PZZAc       Papa John’s International, Inc.           no pool
+    Base: 0xb20000000000000000000068987dacde1db79cd4
+QBTS    QBTSc       D-Wave Quantum Inc.                       no pool
+    Base: 0xb2000000000000000000000d46361d597f543d06
+QCOM    QCOMc       Qualcomm                                  no pool
+    Base: 0xb2000000000000000000005672d78eff30d24665
+QNT     QNTc        Quantinuum                                no pool
+    Base: 0xb2000000000000000000003963c3beaa3eba9bfc
+QS      QSc         QuantumScape                              no pool
+    Base: 0xb200000000000000000000bd938fa95e3e20c5a1
+QUBT    QUBTc       Quantum Computing                         liq $335
+    Base: 0xb200000000000000000000ca425ab42e07c35bc3
+QUIT    QUITc       Achieve Life Sciences, Inc.               no pool
+    Base: 0xb200000000000000000000426663e7212288fa97
+QXO     QXOc        QXO                                       no pool
+    Base: 0xb2000000000000000000000cd31253817b36f88a
+RBLX    RBLXc       Roblox                                    liq $216
+    Base: 0xb2000000000000000000005bd7ae89b9e6189bb5
+RBRK    RBRKc       Rubrik                                    no pool
+    Base: 0xb200000000000000000000b6354bc256dbcd93a8
+RCAT    RCATc       Red Cat                                   no pool
+    Base: 0xb200000000000000000000a67c3271f0584f6c1d
+RDDT    RDDTc       Reddit                                    liq $2K
+    Base: 0xb20000000000000000000066242d4067724cb7a1
+RDW     RDWc        Redwire                                   no pool
+    Base: 0xb200000000000000000000cd7dfaef0423f1f103
+REAL    REALc       The RealReal, Inc.                        no pool
+    Base: 0xb200000000000000000000211a2ed33fad95b0b3
+REGN    REGNc       Regeneron Pharmaceuticals                 no pool
+    Base: 0xb2000000000000000000006377b3c06a3e3e9ae5
+RGTI    RGTIc       Rigetti Computing, Inc.                   no pool
+    Base: 0xb200000000000000000000c22fff2785bb27b39a
+RH      RHc         RH                                        no pool
+    Base: 0xb20000000000000000000080bae0f654b5cc762c
+RIGL    RIGLc       Rigel Pharmaceuticals, Inc.               no pool
+    Base: 0xb200000000000000000000966cbe5b99be9b981a
+RIOT    RIOTc       Riot Platforms                            no pool
+    Base: 0xb200000000000000000000bd0c7627b663c581a6
+RIVN    RIVNc       Rivian Automotive                         no pool
+    Base: 0xb2000000000000000000003e4249c65bd6c037d9
+RKLB    RKLBc       Rocket Lab                                liq $21
+    Base: 0xb200000000000000000000e8e50cbbb9a3861a3c
+RKT     RKTc        Rocket Companies                          no pool
+    Base: 0xb200000000000000000000000d3176ee4af1102d
+ROK     ROKc        Rockwell Automation                       no pool
+    Base: 0xb200000000000000000000252c42b75f49dacf59
+ROOT    ROOTc       Root, Inc.                                no pool
+    Base: 0xb2000000000000000000004aa2b559ca0a0bbf5d
+RR      RRc         Richtech Robotics Inc.                    no pool
+    Base: 0xb20000000000000000000020790305a981e88a67
+RTX     RTXc        RTX                                       no pool
+    Base: 0xb200000000000000000000e6eb8a05d09d73dad5
+RUM     RUMc        RUM Group Inc.                            no pool
+    Base: 0xb2000000000000000000000f28146eb28ea2835b
+RUN     RUNc        Sunrun Inc.                               no pool
+    Base: 0xb200000000000000000000b1b9200405fb52a8cf
+RXRX    RXRXc       Recursion Pharmaceuticals                 no pool
+    Base: 0xb200000000000000000000501ef81f911eb57656
+S       Sc          SentinelOne                               no pool
+    Base: 0xb2000000000000000000008cae79b36e9269eb86
+SAIL    SAILc       SailPoint                                 no pool
+    Base: 0xb2000000000000000000005f70980a7864da6fa6
+SAM     SAMc        The Boston Beer Company, Inc.             no pool
+    Base: 0xb200000000000000000000e410ae30abdda3aee0
+SAN     SANc        Banco Santander, S.A.                     liq $51K
+    Base: 0xb20000000000000000000017bb66e9301e913a99
+SANA    SANAc       Sana Biotechnology, Inc.                  no pool
+    Base: 0xb200000000000000000000bc043cf5053540a588
+SAP     SAPc        SAP SE                                    liq $51K
+    Base: 0xb200000000000000000000da6f64c306234127e0
+SBET    SBETc       SharpLink Gaming                          no pool
+    Base: 0xb200000000000000000000559ec0bedaacf436ea
+SBUX    SBUXc       Starbucks                                 no pool
+    Base: 0xb200000000000000000000c3de197eac6faa1e64
+SE      SEc         Sea Limited                               liq $51K
+    Base: 0xb2000000000000000000003088798f6d0722aaac
+SERV    SERVc       Serve Robotics                            no pool
+    Base: 0xb2000000000000000000001a114de6d32433f3c0
+SEZL    SEZLc       Sezzle Inc.                               no pool
+    Base: 0xb2000000000000000000000c1f8acd3c4496a762
+SG      SGc         Sweetgreen, Inc.                          no pool
+    Base: 0xb200000000000000000000b57f99acec3a7490d0
+SHAK    SHAKc       Shake Shack Inc.                          no pool
+    Base: 0xb2000000000000000000005c16dd6f675bf8ceb7
+SHAZ    SHAZc       SharonAI                                  no pool
+    Base: 0xb2000000000000000000000d9947c759429e7fe5
+SIDU    SIDUc       Sidus Space, Inc.                         no pool
+    Base: 0xb2000000000000000000002b9ac07a0544688079
+SKHY    SKHYc       SK hynix                                  liq $62K
+    Base: 0xb200000000000000000000187f7071d6e321a7d2
+SKYD    SKYDc       Skydance Corporation                      no pool
+    Base: 0xb200000000000000000000a21b5ae62fea392b73
+SLDP    SLDPc       Solid Power, Inc.                         no pool
+    Base: 0xb200000000000000000000df3eb2af7316b29122
+SLS     SLSc        SELLAS Life Sciences Group, Inc.          no pool
+    Base: 0xb2000000000000000000000c431e2a7c0ce7ea31
+SM      SMc         SM Energy Company                         no pool
+    Base: 0xb200000000000000000000dd40740e9c445e211b
+SMCI    SMCIc       Super Micro Computer, Inc.                no pool
+    Base: 0xb20000000000000000000065f11d53a1e442bb84
+SMMT    SMMTc       Summit Therapeutics                       no pool
+    Base: 0xb200000000000000000000bd5c201c8b3030efc2
+SMPL    SMPLc       The Simply Good Foods Company             no pool
+    Base: 0xb2000000000000000000001409f816682b7772b7
+SMR     SMRc        NuScale Power Corporation                 no pool
+    Base: 0xb200000000000000000000978546fe604b8dcbc6
+SNAP    SNAPc       Snap                                      no pool
+    Base: 0xb2000000000000000000003f265ab1f74dd89ac0
+SNDK    SNDKc       Sandisk Corporation                       liq $1.2M
+    Base: 0xb200000000000000000000397293cb8cda9a10c5
+SNDX    SNDXc       Syndax Pharmaceuticals, Inc.              no pool
+    Base: 0xb2000000000000000000005b8cece4a5f9306bb4
+SNOW    SNOWc       Snowflake                                 liq $315
+    Base: 0xb2000000000000000000004acdc9a922fcfbcc7f
+SO      SOc         Southern                                  no pool
+    Base: 0xb200000000000000000000f814b4666c2d70a670
+SOC     SOCc        Sable Offshore Corp.                      no pool
+    Base: 0xb2000000000000000000001fab744de0b829eed1
+SOFI    SOFIc       SoFi Technologies                         no pool
+    Base: 0xb2000000000000000000003ef37a7c863dc1482a
+SONY    SONYc       Sony                                      liq $11K
+    Base: 0xb200000000000000000000a26326a922ffa87f6c
+SOUN    SOUNc       SoundHound AI                             liq $10
+    Base: 0xb2000000000000000000002137743d4a01fe4e88
+SPB     SPBc        Spectrum Brands Holdings, Inc.            no pool
+    Base: 0xb200000000000000000000ec3cd781acad151fdc
+SPCE    SPCEc       Virgin Galactic                           no pool
+    Base: 0xb200000000000000000000d65c9253b025af8c56
+SPCX    SPCXc       SpaceX                                    liq $1.1M
+    Base: 0xb2000000000000000000007b9fcbd005511acbd5
+SPHR    SPHRc       Sphere Entertainment                      no pool
+    Base: 0xb200000000000000000000abadf9b1fdb845db73
+SRPT    SRPTc       Sarepta Therapeutics, Inc.                no pool
+    Base: 0xb200000000000000000000964b7f3f335d7e70b5
+STZ     STZc        Constellation Brands                      no pool
+    Base: 0xb2000000000000000000001ac12227a8ae0ef3ac
+SWBI    SWBIc       Smith & Wesson Brands, Inc.               no pool
+    Base: 0xb2000000000000000000003fe90a64263b7f9e74
+SWKS    SWKSc       Skyworks Solutions                        no pool
+    Base: 0xb200000000000000000000d154b5666b2d1e5a02
+SYM     SYMc        Symbotic Inc.                             no pool
+    Base: 0xb20000000000000000000047984ecae84db5fcf9
+TAP     TAPc        Molson Coors Beverage                     no pool
+    Base: 0xb200000000000000000000e0b9460c97f38f412f
+TDC     TDCc        Teradata Corporation                      no pool
+    Base: 0xb200000000000000000000c7ae77ba53222f80b0
+TDOC    TDOCc       Teladoc Health, Inc.                      no pool
+    Base: 0xb200000000000000000000a49b5eed0c1cf792ba
+TEAM    TEAMc       Atlassian                                 no pool
+    Base: 0xb2000000000000000000004217b9b4f6f6acb7b8
+TEM     TEMc        Tempus AI                                 no pool
+    Base: 0xb200000000000000000000d033253abb1104107b
+TER     TERc        Teradyne, Inc.                            no pool
+    Base: 0xb2000000000000000000006bc65af32d24870a2d
+TGT     TGTc        Target                                    no pool
+    Base: 0xb200000000000000000000c715439d0cc5a8c67d
+TGTX    TGTXc       TG Therapeutics, Inc.                     no pool
+    Base: 0xb2000000000000000000003a67b9f116f25513d6
+TKO     TKOc        TKO                                       no pool
+    Base: 0xb200000000000000000000b8f841940325db6b2c
+TKR     TKRc        The Timken                                no pool
+    Base: 0xb20000000000000000000049b9fc3b3c8c9402ff
+TMDX    TMDXc       TransMedics Group, Inc.                   no pool
+    Base: 0xb200000000000000000000aa0aa80f99c33081e1
+TNDM    TNDMc       Tandem Diabetes Care, Inc.                no pool
+    Base: 0xb2000000000000000000001f6b9c31e43560a924
+TNGX    TNGXc       Tango Therapeutics                        no pool
+    Base: 0xb200000000000000000000cd740c7a29afae38a4
+TOST    TOSTc       Toast                                     no pool
+    Base: 0xb200000000000000000000cf2593d5ffc13bd817
+TRIP    TRIPc       Tripadvisor, Inc.                         no pool
+    Base: 0xb2000000000000000000002f12afa8f583b6ce85
+TRON    TRONc       Tron                                      no pool
+    Base: 0xb2000000000000000000000a22ac22d031b657da
+TSLA    TSLAc       Tesla                                     liq $45K
+    Base: 0xb2000000000000000000001e800a7f5189430cd0
+TTD     TTDc        The Trade Desk                            no pool
+    Base: 0xb2000000000000000000008baf7bb82e4c37743f
+TTMI    TTMIc       TTM Technologies                          no pool
+    Base: 0xb2000000000000000000007292d3d91c6b559058
+TTWO    TTWOc       Take-Two Interactive Software             liq $310K
+    Base: 0xb200000000000000000000f720c26062bc3067da
+TWLO    TWLOc       Twilio                                    no pool
+    Base: 0xb2000000000000000000001efb895a436ef861c6
+TWST    TWSTc       Twist Bioscience                          no pool
+    Base: 0xb200000000000000000000a15628dcea6934ede0
+U       Uc          Unity Software                            no pool
+    Base: 0xb200000000000000000000902f48cba1f39149f7
+UAA     UAAc        Under Armour, Inc.                        no pool
+    Base: 0xb200000000000000000000879a74c76c73a27d71
+UAL     UALc        United Airlines                           no pool
+    Base: 0xb200000000000000000000cdbf3e786ff34dbe51
+UBER    UBERc       Uber                                      liq $310
+    Base: 0xb200000000000000000000cae20cb1446462e24c
+UI      UIc         Ubiquiti                                  no pool
+    Base: 0xb2000000000000000000003fc6f17c8b775bca78
+UL      ULc         Unilever Plc                              liq $51K
+    Base: 0xb200000000000000000000349ef3aa93a0897476
+ULTA    ULTAc       Ulta Beauty                               no pool
+    Base: 0xb20000000000000000000053d000bac95662d1e4
+UMAC    UMACc       Unusual Machines, Inc.                    no pool
+    Base: 0xb2000000000000000000003ae0817c304acbb1de
+UNH     UNHc        UnitedHealth                              no pool
+    Base: 0xb200000000000000000000c367d37d07150182a2
+UPS     UPSc        United Parcel Service                     no pool
+    Base: 0xb2000000000000000000008d84c0d360848dbbde
+UPST    UPSTc       Upstart Holdings, Inc.                    no pool
+    Base: 0xb2000000000000000000007a8a3ab2d3b319036d
+USAR    USARc       USA Rare Earth Inc.                       no pool
+    Base: 0xb200000000000000000000d80d163781a37a20f6
+USDE    USDEc       StablecoinX Inc.                          no pool
+    Base: 0xb2000000000000000000009426b660396ebcf343
+V       Vc          Visa                                      no pool
+    Base: 0xb20000000000000000000054b11fd279a4f7d4ef
+VALE    VALEc       Vale S.A.                                 liq $41K
+    Base: 0xb20000000000000000000063376b142c0764b489
+VC      VCc         Visteon Corporation                       no pool
+    Base: 0xb20000000000000000000030945cb9c538d0b326
+VERA    VERAc       Vera Therapeutics, Inc.                   no pool
+    Base: 0xb200000000000000000000ef7f9a89256fa06887
+VKTX    VKTXc       Viking Therapeutics                       no pool
+    Base: 0xb200000000000000000000979ef4dd6a001b58b1
+VOYG    VOYGc       Voyager Technologies, Inc.                no pool
+    Base: 0xb2000000000000000000004f13a2441d3c82ee54
+VPG     VPGc        Vishay Precision Group, Inc.              no pool
+    Base: 0xb20000000000000000000051b531471096c5caf6
+VRDN    VRDNc       Viridian Therapeutics, Inc.               no pool
+    Base: 0xb200000000000000000000ef8d64f65302ec1fb2
+VRT     VRTc        Vertiv Holdings Co                        no pool
+    Base: 0xb200000000000000000000b2e8dba585b1ffb158
+VRTX    VRTXc       Vertex Pharmaceuticals                    no pool
+    Base: 0xb200000000000000000000b92922f6d0c592a456
+VST     VSTc        Vistra                                    no pool
+    Base: 0xb20000000000000000000079dc24fe2fbd09110f
+VSTM    VSTMc       Verastem, Inc.                            no pool
+    Base: 0xb2000000000000000000002af8913bdeef12ee0a
+VSXY    VSXYc       Victoria's Secret & Co.                   no pool
+    Base: 0xb200000000000000000000a9dabfd3f0c5f21304
+VVV     VVVc        Valvoline                                 no pool
+    Base: 0xb200000000000000000000fec679b39992f67627
+W       Wc          Wayfair                                   no pool
+    Base: 0xb20000000000000000000089bc72c3e637a02adb
+WAY     WAYc        Waystar Holding Corp.                     no pool
+    Base: 0xb2000000000000000000003496c04fcfee6997e0
+WDAY    WDAYc       Workday                                   no pool
+    Base: 0xb200000000000000000000439057abbebd3164e6
+WDC     WDCc        Western Digital                           liq $521
+    Base: 0xb2000000000000000000008fde21a1f5c69fec0b
+WEN     WENc        Wendy's                                   no pool
+    Base: 0xb20000000000000000000044e3cd7a0e1028e57a
+WGS     WGSc        GeneDx                                    no pool
+    Base: 0xb200000000000000000000c6f4b26bd2be77f18d
+WHR     WHRc        Whirlpool                                 no pool
+    Base: 0xb2000000000000000000006448a906e8942850fa
+WING    WINGc       Wingstop                                  no pool
+    Base: 0xb200000000000000000000281c973bf2555dd94b
+WKHS    WKHSc       Workhorse                                 no pool
+    Base: 0xb200000000000000000000dfa6c77aea5329d187
+WMT     WMTc        Walmart                                   no pool
+    Base: 0xb2000000000000000000008a7508619c717a7106
+WOLF    WOLFc       Wolfspeed, Inc.                           no pool
+    Base: 0xb2000000000000000000008df9bc22db1d7da2a5
+WOOF    WOOFc       Petco Health and Wellness Company, Inc.   no pool
+    Base: 0xb200000000000000000000b5e07d13b2d68d60dd
+WRD     WRDc        WeRide Inc.                               liq $34K
+    Base: 0xb200000000000000000000e88efe88d8ade3f0da
+WTI     WTIc        W&T Offshore, Inc.                        no pool
+    Base: 0xb200000000000000000000d2f94f19aa759f4690
+WU      WUc         The Western Union                         no pool
+    Base: 0xb20000000000000000000033be01089cf02a2025
+WULF    WULFc       TeraWulf                                  no pool
+    Base: 0xb200000000000000000000432a1d2bd864acec82
+WW      WWc         WW International, Inc.                    no pool
+    Base: 0xb20000000000000000000089221e238277d52515
+XNCR    XNCRc       Xencor, Inc.                              no pool
+    Base: 0xb2000000000000000000004bfc005c86bb282e68
+XOM     XOMc        Exxon Mobil                               no pool
+    Base: 0xb20000000000000000000065f7d0d6aac5fd4bfd
+XXI     XXIc        Twenty One Capital, Inc.                  no pool
+    Base: 0xb200000000000000000000115bf2283265fb04db
+XYZ     XYZc        Block                                     no pool
+    Base: 0xb20000000000000000000067c8c151f24e1c9924
+YELP    YELPc       Yelp Inc.                                 no pool
+    Base: 0xb2000000000000000000006454926ad8576dc50e
+YETI    YETIc       YETI                                      no pool
+    Base: 0xb200000000000000000000613c15f118df2b189b
+YOU     YOUc        CLEAR Secure, Inc.                        no pool
+    Base: 0xb2000000000000000000003cdb2c0f94e4ebf605
+YUM     YUMc        Yum Brands                                no pool
+    Base: 0xb2000000000000000000005c8324136de0f4134a
+ZBRA    ZBRAc       Zebra Technologies                        no pool
+    Base: 0xb200000000000000000000e2c4cb0f18b68cc776
+ZM      ZMc         Zoom Communications                       no pool
+    Base: 0xb2000000000000000000000e63b7b0b6bc5b9213
+ZS      ZSc         Zscaler                                   no pool
+    Base: 0xb20000000000000000000076a288b15b61ec78f6

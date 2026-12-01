@@ -15,7 +15,8 @@
     "registry:sync": "tsx --env-file=.env lib/registry/cli.ts",
     "prices": "tsx --env-file=.env lib/prices/cli.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "tstocks:info": "tsx --env-file=.env scripts/tstocks-info.ts"
   },
   "dependencies": {
     "@reown/appkit": "^2.0.0",

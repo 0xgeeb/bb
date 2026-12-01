@@ -4,6 +4,7 @@
  *  - full price tick every 30m, hot price tick every 30s
  *  - rescan wallet balances older than 5m, so portfolios load from fresh data
  *  - check price alerts after every price tick; snapshot portfolio values every 15m
+ *  - refresh every token's DEX pools (issuers page, tstocks_info/) once a day
  *  - scan wallets for stock-token activity made outside bb every 2m (incremental per chain); re-price old estimated rows at start
  */
 import '@/lib/server/network';
@@ -14,6 +15,7 @@ import { collectRegistry, lastRuns, persistRegistry, recordRun } from '@/lib/reg
 import { PriceService } from '@/lib/prices';
 import { scanStaleWallets, snapshotAll } from '@/lib/portfolio';
 import { checkAlerts } from '@/lib/alerts';
+import { POOLS_MAX_AGE_MS, poolsUpdatedAt, refreshPools } from '@/lib/market/issuers';
 import { repriceActivity, scanActivity } from '@/lib/activity';
 import { EVENTS_CHANNEL, type LiveEvent } from '@/lib/events';
 
@@ -93,6 +95,12 @@ every('activity', ACTIVITY_EVERY_MS, async () => {
   if (r.walletIds.length) void publish({ type: 'activity', walletIds: [...new Set(r.walletIds)] });
   return { wallets: r.wallets, found: r.found, errors: r.errors.length, ...(r.errors.length ? { firstError: `${r.errors[0]!.chain}: ${r.errors[0]!.error}` } : {}) };
 });
+
+void every('pools', REGISTRY_CHECK_EVERY_MS, async () => {
+  const at = await poolsUpdatedAt(db);
+  if (at && Date.now() - at.getTime() < POOLS_MAX_AGE_MS) return { skipped: true };
+  return refreshPools(db);
+})();
 
 // Buys and sells saved before native-coin legs were read still carry the Nasdaq/NYSE estimate: re-price them once per start.
 repriceActivity(db).then((r) => log('activity:reprice', r)).catch((e) => log('activity:reprice', `failed: ${e instanceof Error ? e.message : e}`));

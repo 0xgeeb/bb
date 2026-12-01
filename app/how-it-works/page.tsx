@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'How it works · bb' };
 
@@ -13,7 +14,11 @@ export default function HowItWorks() {
       <section className="space-y-3">
         <h2 className="text-xl font-medium">Finding genuine tokens</h2>
         <p>
-          Anyone can deploy a token called NVDAx. bb only lists a token when it can tie it to the issuer. xStocks and Coinbase tokens come straight from the issuers’ own lists. For Ondo, Robinhood and Binance, bb starts from an address the issuer published and reads its contract’s on-chain fingerprint. Newly found tokens are listed only if their fingerprint matches.
+          Anyone can deploy a token called NVDAx. bb only lists a token when it can tie it to the issuer. xStocks and Coinbase tokens come straight from the issuers’ own lists. For Ondo, Robinhood and Binance, bb starts from an address the issuer published and reads its contract’s on-chain fingerprint. Newly found tokens are listed only if their fingerprint matches.{' '}
+          <Link href="/issuers" className="text-cobalt hover:underline">
+            Every issuer and token
+          </Link>
+          .
         </p>
         <dl className="space-y-2 text-sm">
           <div>
