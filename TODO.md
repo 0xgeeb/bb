@@ -49,6 +49,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [ ] Solana activity via Helius parsed transactions.
 - [ ] Exact USD for ETH-paid trades (read the ETH leg from traces or the WETH unwrap) instead of the reference-price estimate.
 - [ ] Recognize more swap apps (`VENUES` in `lib/activity/classify.ts`).
+- [ ] Show the venue (app/router) and the wallet on each activity entry.
 
 ## Bugs and fixes
 
@@ -59,7 +60,8 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 
 ## Not verified yet
 
-- [ ] **Sign-in with a real browser wallet** (Phantom, MetaMask). Tested only with generated keys against the API.
+- [x] **Sign-in with a real browser wallet.** Confirmed by hand.
+- [x] **Outside trade in activity.** A stock buy made on Base outside bb showed up on the activity page.
 - [ ] **A real trade.** Routing and quotes are tested live, but nothing has been signed and sent. Do one small buy (~$5) and one sell on EVM, Solana, and one cross-chain route, then check the trade settles, the activity entry, and the portfolio update.
 - [ ] **Smart-contract wallets** (Safe, Coinbase Smart Wallet) for sign-in and approvals.
 
@@ -84,6 +86,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [ ] **Gas refuel:** when a buy lands on a chain where the wallet has no gas, add a small native-token top-up to the route instead of only warning.
 - [ ] **Unknown tokens in wallets:** scans only check registry tokens. Fingerprint-check unfamiliar tokens found in a wallet and add the genuine ones.
 - [x] **Activity from outside bb**: first version done, see "Activity system" above.
-- [ ] **Alerts** are in-app only (no email by design). Consider browser push notifications.
+- [ ] **Alerts via Telegram.** Alerts are in-app only now; send them as Telegram messages (link a Telegram chat to the profile, deliver from the worker).
 - [ ] **Live updates** use polling. Redis pub/sub is already published by the worker (`bb:quotes`); add server-sent events.
 - [ ] **Trust levels:** Ondo on Robinhood Chain and Solana, and Robinhood Stock Tokens, are matched against pinned tokens rather than issuer-published addresses. Replace them with official anchors when issuers publish them.
+- [ ] **Show data caveats on the site.** Ondo EVM tokens counted 1:1 with shares, pinned-token trust levels, estimated (≈) USD values and similar cases should be visible on the relevant token, position and activity views, not just in this file.
