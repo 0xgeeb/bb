@@ -83,7 +83,8 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [ ] **Dinari dShares** aren't included: no public token list, and their API needs an enterprise key.
 - [ ] **Ondo on EVM chains** has no on-chain multiplier, so tokens are counted 1:1 with shares, which can show a small false premium. Find Ondo's ratio source (their oracle or API).
 - [x] **Solana routes need a connected Solana wallet before they show a price.** Routes to a chain with no connected wallet of its kind (Solana or EVM) are now quoted to a placeholder address: the price shows, the route asks to connect a wallet, and no transaction is returned.
-- [ ] **Gas refuel:** when a buy lands on a chain where the wallet has no gas, add a small native-token top-up to the route instead of only warning.
+- [x] **Gas refuel:** cross-chain buys landing where the wallet has no gas now include a native-coin top-up ($1.50, $5 on Ethereum, at most 10% of the buy) taken from the amount: a second small LI.FI swap signed right after the trade. LI.FI's built-in `fromAmountForGas` was tried first but Relay and LI.FI Intents, the usual winners, ignore it.
+  - [ ] Not tried with a real wallet yet (part of the real-trade check below).
 - [ ] **Unknown tokens in wallets:** scans only check registry tokens. Fingerprint-check unfamiliar tokens found in a wallet and add the genuine ones.
 - [x] **Activity from outside bb**: first version done, see "Activity system" above.
 - [ ] **Alerts via Telegram.** Alerts are in-app only now; send them as Telegram messages (link a Telegram chat to the profile, deliver from the worker).

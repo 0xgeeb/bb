@@ -23,6 +23,7 @@ const STEP_TEXT: Partial<Record<TradeStep, string>> = {
   switching: 'Switch network in your wallet…',
   approving: 'Approve spending in your wallet. This is a one-time permission for this token.',
   signing: 'Confirm the trade in your wallet…',
+  gas: 'Confirm the small swap for network fees on the destination chain…',
   confirming: 'Sent. Waiting for it to settle…',
 };
 
@@ -48,7 +49,7 @@ export function TradePanel({ symbol, signedIn, sellable }: { symbol: string; sig
   }
 
   const holding = sellable.find((h) => `${h.walletId}:${h.tokenId}` === holdingKey) ?? sellable[0];
-  const busy = ['planning', 'switching', 'approving', 'signing', 'confirming'].includes(t.step);
+  const busy = ['planning', 'switching', 'approving', 'signing', 'gas', 'confirming'].includes(t.step);
   const route = t.plan && t.selected != null ? t.plan.routes[t.selected] : null;
 
   function quote() {
@@ -77,6 +78,7 @@ export function TradePanel({ symbol, signedIn, sellable }: { symbol: string; sig
             </a>
           )}
         </p>
+        {t.gasNote && <Notice tone="info">{t.gasNote}</Notice>}
         <div className="flex gap-3">
           <Button variant="secondary" onClick={t.reset}>
             Done
@@ -229,7 +231,7 @@ function RouteSummary({ route: r, best }: { route: Route; best: boolean }) {
   const rows: [string, string][] =
     r.side === 'buy'
       ? [
-          ['You pay', r.from.symbol ? `${fmtUsd(r.usd)} ${r.from.symbol} on ${chainName(r.from.chain)}` : fmtUsd(r.usd)],
+          ['You pay', r.from.symbol ? `${fmtUsd(r.usd + (r.gasTopUp?.usd ?? 0))} ${r.from.symbol} on ${chainName(r.from.chain)}` : fmtUsd(r.usd)],
           ['You get', r.shares ? `≈ ${fmtShares(r.shares)} shares as ${r.symbol} on ${chainName(r.chain)}` : '—'],
         ]
       : [
@@ -240,6 +242,7 @@ function RouteSummary({ route: r, best }: { route: Route; best: boolean }) {
     ['Price per share', r.effectivePrice != null ? `${fmtUsd(r.effectivePrice)} (${fmtPct(r.premium)} vs Nasdaq/NYSE)` : '—'],
     ['Network fees', r.gasUsd ? fmtUsd(r.gasUsd) : '—'],
   );
+  if (r.gasTopUp) rows.push(['Gas included', `${fmtUsd(r.gasTopUp.usd)} of it as ${r.gasTopUp.symbol} on ${chainName(r.chain)}, for fees when you sell (a second, smaller confirmation)`]);
   if (r.tool) rows.push(['Route', `${r.issuerName} via ${r.tool}${r.durationSec ? `, about ${Math.max(1, Math.round(r.durationSec))}s` : ''}`]);
 
   return (

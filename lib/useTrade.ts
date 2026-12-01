@@ -7,13 +7,13 @@ import { erc20Abi, type Hex } from 'viem';
 import { readContract, sendTransaction, switchChain, waitForTransactionReceipt, writeContract } from 'wagmi/actions';
 import { useAppKitAccount, useAppKitProvider } from '@reown/appkit/react';
 import type { Provider as SolanaProvider } from '@reown/appkit-adapter-solana/react';
-import type { Plan, Route } from '@/lib/trade/router';
+import type { Plan, Route, RouteTx } from '@/lib/trade/router';
 import { api } from './api';
 import { wagmiAdapter } from './appkit';
 
 export type TradeRequest = { side: 'buy'; symbol: string; usd: number } | { side: 'sell'; tokenId: number; walletId: number; shares: number | 'all' };
 
-export type TradeStep = 'idle' | 'planning' | 'review' | 'switching' | 'approving' | 'signing' | 'confirming' | 'done' | 'failed';
+export type TradeStep = 'idle' | 'planning' | 'review' | 'switching' | 'approving' | 'signing' | 'gas' | 'confirming' | 'done' | 'failed';
 
 /** Quotes older than this are refreshed before signing. */
 const QUOTE_TTL_MS = 40_000;
@@ -45,6 +45,8 @@ export function useTrade() {
   const [selected, setSelected] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
+  /** Set when the trade went through but its gas top-up didn't. */
+  const [gasNote, setGasNote] = useState<string | null>(null);
 
   async function makePlan(req: TradeRequest) {
     setStep('planning');
@@ -80,59 +82,27 @@ export function useTrade() {
     }
 
     setError(null);
+    setGasNote(null);
     try {
-      let hash: string;
-      const tx = route.tx!;
-      if (tx.kind === 'evm') {
-        if (!evm.address || evm.address.toLowerCase() !== route.from.owner.toLowerCase()) {
-          throw new Error(`Switch your wallet to ${route.from.owner.slice(0, 6)}…${route.from.owner.slice(-4)}, which holds the funds for this trade.`);
-        }
-        const config = wagmiAdapter.wagmiConfig;
-        const account = route.from.owner as Hex;
-        setStep('switching');
-        await switchChain(config, { chainId: tx.chainId });
-        if (tx.approval) {
-          const allowance = await readContract(config, {
-            chainId: tx.chainId,
-            address: tx.approval.token as Hex,
-            abi: erc20Abi,
-            functionName: 'allowance',
-            args: [account, tx.approval.spender as Hex],
-          });
-          if (allowance < BigInt(tx.approval.amount)) {
-            setStep('approving');
-            const approveHash = await writeContract(config, {
-              chainId: tx.chainId,
-              account,
-              address: tx.approval.token as Hex,
-              abi: erc20Abi,
-              functionName: 'approve',
-              args: [tx.approval.spender as Hex, BigInt(tx.approval.amount)],
-            });
-            await waitForTransactionReceipt(config, { chainId: tx.chainId, hash: approveHash });
-          }
-        }
-        setStep('signing');
-        hash = await sendTransaction(config, {
-          chainId: tx.chainId,
-          account,
-          to: tx.to as Hex,
-          data: tx.data as Hex,
-          value: BigInt(tx.value),
-          gas: tx.gasLimit ? BigInt(tx.gasLimit) : undefined,
-        });
-      } else {
-        if (!sol.address || sol.address !== route.from.owner) {
-          throw new Error(`Switch your Solana wallet to ${route.from.owner.slice(0, 4)}…${route.from.owner.slice(-4)}, which holds the funds for this trade.`);
-        }
-        if (!solProvider) throw new Error('Solana wallet not ready');
-        setStep('signing');
-        hash = await solProvider.signAndSendTransaction(VersionedTransaction.deserialize(base64ToBytes(tx.data)));
-      }
+      const hash = await send(route.tx!, route.from.owner, 'signing');
       setTxHash(hash);
+      const { id } = await api<{ id: string }>('/api/trade/submit', { body: { route, txHash: hash } });
+
+      // Gas for the destination chain: a second, smaller swap. The trade stands even if this one is skipped.
+      const gas = route.gasTopUp;
+      if (gas?.tx) {
+        try {
+          if (gas.tx.kind === 'evm') await waitForTransactionReceipt(wagmiAdapter.wagmiConfig, { chainId: gas.tx.chainId, hash: hash as Hex });
+          await send(gas.tx, route.from.owner, 'gas');
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          setGasNote(
+            `The ${gas.symbol} for fees on the destination chain wasn’t sent${/reject|denied|cancel/i.test(msg) ? ' (cancelled)' : ''}. You’ll need some ${gas.symbol} there to sell later.`,
+          );
+        }
+      }
       setStep('confirming');
 
-      const { id } = await api<{ id: string }>('/api/trade/submit', { body: { route, txHash: hash } });
       for (let i = 0; i < 200; i++) {
         await sleep(3000);
         const { trade } = await api<{ trade: { status: string } }>(`/api/trade/${id}`);
@@ -149,13 +119,63 @@ export function useTrade() {
     }
   }
 
+  /** Signs and sends one prepared transaction from `owner` (approving the token first on EVM if needed). Returns its hash. */
+  async function send(tx: RouteTx, owner: string, signingStep: 'signing' | 'gas'): Promise<string> {
+    if (tx.kind === 'evm') {
+      if (!evm.address || evm.address.toLowerCase() !== owner.toLowerCase()) {
+        throw new Error(`Switch your wallet to ${owner.slice(0, 6)}…${owner.slice(-4)}, which holds the funds for this trade.`);
+      }
+      const config = wagmiAdapter.wagmiConfig;
+      const account = owner as Hex;
+      setStep('switching');
+      await switchChain(config, { chainId: tx.chainId });
+      if (tx.approval) {
+        const allowance = await readContract(config, {
+          chainId: tx.chainId,
+          address: tx.approval.token as Hex,
+          abi: erc20Abi,
+          functionName: 'allowance',
+          args: [account, tx.approval.spender as Hex],
+        });
+        if (allowance < BigInt(tx.approval.amount)) {
+          setStep('approving');
+          const approveHash = await writeContract(config, {
+            chainId: tx.chainId,
+            account,
+            address: tx.approval.token as Hex,
+            abi: erc20Abi,
+            functionName: 'approve',
+            args: [tx.approval.spender as Hex, BigInt(tx.approval.amount)],
+          });
+          await waitForTransactionReceipt(config, { chainId: tx.chainId, hash: approveHash });
+        }
+      }
+      setStep(signingStep);
+      return sendTransaction(config, {
+        chainId: tx.chainId,
+        account,
+        to: tx.to as Hex,
+        data: tx.data as Hex,
+        value: BigInt(tx.value),
+        gas: tx.gasLimit ? BigInt(tx.gasLimit) : undefined,
+      });
+    }
+    if (!sol.address || sol.address !== owner) {
+      throw new Error(`Switch your Solana wallet to ${owner.slice(0, 4)}…${owner.slice(-4)}, which holds the funds for this trade.`);
+    }
+    if (!solProvider) throw new Error('Solana wallet not ready');
+    setStep(signingStep);
+    return solProvider.signAndSendTransaction(VersionedTransaction.deserialize(base64ToBytes(tx.data)));
+  }
+
   function reset() {
     setStep('idle');
     setPlan(null);
     setSelected(null);
     setError(null);
     setTxHash(null);
+    setGasNote(null);
   }
 
-  return { step, plan, selected, setSelected, error, txHash, makePlan, execute, reset, backToReview: () => setStep('review') };
+  return { step, plan, selected, setSelected, error, txHash, gasNote, makePlan, execute, reset, backToReview: () => setStep('review') };
 }

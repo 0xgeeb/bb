@@ -101,7 +101,7 @@ Non-custodial: the server builds and ranks routes; the user's wallet signs.
 
 - **Funds:** stablecoins (USDC, USDG, USDT, from LI.FI's token list) and native gas in every connected wallet on every chain.
 - **Buy routes:** the 5 most liquid wrappers × up to 2 funding sources (same-chain balance, largest balance anywhere). Each is quoted through LI.FI, which covers same-chain swaps (Jupiter, DEXes) and cross-chain moves (bridges, CCTP) to all 12 chains.
-- **Ranking:** all-in price per share = (spend + gas + non-included fees) / shares, with shares from the token's live multiplier. Routes that need funds or gas the wallet doesn't have are marked not feasible with the reason. Leaving shares on a chain where the wallet has no gas to sell later costs a 0.2% ranking penalty and shows a warning.
+- **Ranking:** all-in price per share = (spend + gas + non-included fees) / shares, with shares from the token's live multiplier. Routes that need funds or gas the wallet doesn't have are marked not feasible with the reason. A cross-chain buy landing where the wallet has no gas swaps a small part of the amount into that chain's native coin with a second transaction signed right after the trade (`gasTopUp`). When that isn't possible (same-chain buys, no quote), leaving shares on a chain without gas to sell later costs a 0.2% ranking penalty and shows a warning.
 - **Sell:** one holding in one connected wallet → the chain's main stablecoin.
 - **Execution (client):** EVM: switch chain, approve if allowance is short, send. Solana: sign-and-send the prepared transaction. Quotes older than 40s are refreshed before signing. The trade is recorded (`trades` table) and polled via LI.FI status until done, then balances are rescanned.
 

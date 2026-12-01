@@ -27,6 +27,11 @@ export interface Route {
   usd: number;
   feesUsd: number;
   gasUsd: number;
+  /**
+   * Buys landing on another chain where the wallet has no gas: part of the amount is swapped into that chain's
+   * native coin by a second, smaller transaction sent right after the trade, so the shares can be sold later.
+   */
+  gasTopUp: { usd: number; amount: string; decimals: number; symbol: string; tool: string; tx: RouteTx | null } | null;
   /** All-in price per share: (spend + gas) / shares for buys, (proceeds − gas) / shares for sells. */
   effectivePrice: number | null;
   /** effectivePrice vs Nasdaq/NYSE. */
@@ -73,6 +78,9 @@ const MAX_WRAPPERS = 5;
  * Routes quoted with them are never executable (no transaction is returned).
  */
 const PLACEHOLDER = { evm: '0x000000000000000000000000000000000000dEaD', solana: '11111111111111111111111111111112' } as const;
+/** USD of native coin added to cross-chain buys landing on a chain where the wallet has none (capped at 10% of the buy). */
+const GAS_TOP_UP_USD: Partial<Record<ChainKey, number>> = { ethereum: 5 };
+const DEFAULT_GAS_TOP_UP_USD = 1.5;
 /** Ranking penalty for leaving shares on a chain where the wallet has no gas to sell later. */
 const NO_EXIT_GAS_PENALTY = 0.002;
 
@@ -209,22 +217,34 @@ export async function planBuy(db: Db, profileId: string, rawSymbol: string, usd:
   const quoted = await throttled(
     jobs,
     async (j): Promise<Route> => {
-      const fromAmount = BigInt(Math.round(usd * 10 ** j.source.token.decimals));
+      const units = (x: number) => BigInt(Math.round(x * 10 ** j.source.token.decimals));
+      const exitGas = funds.natives.find((n) => n.chain === j.t.chain && n.owner.toLowerCase() === j.toOwner.toLowerCase());
+      const noExitGas = !exitGas || exitGas.raw === 0n;
       try {
+        // Landing on another chain with no gas there: swap a little of the amount into its native coin first.
+        let gasTopUp: Route['gasTopUp'] = null;
+        if (j.funded && !j.needsWallet && noExitGas && j.source.chain !== j.t.chain) {
+          const topUpUsd = Math.min(GAS_TOP_UP_USD[j.t.chain] ?? DEFAULT_GAS_TOP_UP_USD, usd * 0.1);
+          const native = (await lifiTokens()).natives.get(j.t.chain);
+          const g = await getQuote({ fromChain: j.source.chain, toChain: j.t.chain, fromToken: j.source.token.address, toToken: nativeAddress(j.t.chain), fromAmount: units(topUpUsd), fromAddress: j.source.owner, toAddress: j.toOwner }).catch(() => null);
+          const tx = g && txFromQuote(g, j.source.chain);
+          if (g && tx) gasTopUp = { usd: topUpUsd, amount: g.estimate.toAmount, decimals: native?.decimals ?? 18, symbol: CHAINS[j.t.chain].nativeSymbol, tool: g.toolDetails?.name ?? g.tool, tx };
+        }
+        const tradeUsd = usd - (gasTopUp?.usd ?? 0);
+        const fromAmount = units(tradeUsd);
         const q = await getQuote({ fromChain: j.source.chain, toChain: j.t.chain, fromToken: j.source.token.address, toToken: j.t.address, fromAmount, fromAddress: j.source.owner, toAddress: j.toOwner });
         const shares = toShares(BigInt(q.estimate.toAmount), j.t);
         const gasUsd = sumUsd(q.estimate.gasCosts);
         const feesUsd = sumUsd(q.estimate.feeCosts);
         const extraFees = sumUsd(q.estimate.feeCosts, (c) => c.included === false);
-        const effectivePrice = shares > 0 ? (usd + gasUsd + extraFees) / shares : null;
+        const effectivePrice = shares > 0 ? (tradeUsd + gasUsd + extraFees) / shares : null;
         const issues: string[] = [];
         if (j.needsWallet) issues.push(`Connect a ${kindOf(j.t.chain) === 'solana' ? 'Solana' : 'EVM'} wallet to buy on ${CHAINS[j.t.chain].name}.`);
         if (!j.funded) issues.push(`Add at least $${usd.toLocaleString('en-US')} of ${j.source.token.symbol} to a connected wallet.`);
         const gas = gasCheck(q, j.source.chain, j.source.owner, funds);
         if (gas && j.funded) issues.push(gas);
         const warnings: string[] = [];
-        const exitGas = funds.natives.find((n) => n.chain === j.t.chain && n.owner.toLowerCase() === j.toOwner.toLowerCase());
-        if (!j.needsWallet && (!exitGas || exitGas.raw === 0n)) warnings.push(`You have no ${CHAINS[j.t.chain].nativeSymbol} on ${CHAINS[j.t.chain].name}, which you’ll need for fees when you sell.`);
+        if (!j.needsWallet && noExitGas && !gasTopUp) warnings.push(`You have no ${CHAINS[j.t.chain].nativeSymbol} on ${CHAINS[j.t.chain].name}, which you’ll need for fees when you sell.`);
         const shown = (owner: string) => (owner === PLACEHOLDER.evm || owner === PLACEHOLDER.solana ? '' : owner);
         return {
           id: q.id,
@@ -232,9 +252,10 @@ export async function planBuy(db: Db, profileId: string, rawSymbol: string, usd:
           from: { chain: j.source.chain, symbol: j.source.token.symbol, token: j.source.token.address, owner: shown(j.source.owner), amount: fromAmount.toString(), decimals: j.source.token.decimals },
           to: { chain: j.t.chain, symbol: j.t.symbol, token: j.t.address, owner: shown(j.toOwner), amount: q.estimate.toAmount, amountMin: q.estimate.toAmountMin, decimals: j.t.decimals },
           shares,
-          usd,
+          usd: tradeUsd,
           feesUsd,
           gasUsd,
+          gasTopUp,
           effectivePrice,
           premium: effectivePrice != null && refPrice ? premium(effectivePrice, refPrice) : null,
           durationSec: q.estimate.executionDuration,
@@ -297,6 +318,7 @@ export async function planSell(db: Db, profileId: string, tokenId: number, walle
         usd: proceeds,
         feesUsd: sumUsd(q.estimate.feeCosts),
         gasUsd,
+        gasTopUp: null,
         effectivePrice,
         premium: effectivePrice != null && refPrice ? premium(effectivePrice, refPrice) : null,
         durationSec: q.estimate.executionDuration,
@@ -324,6 +346,7 @@ function infeasibleRoute(side: 'buy' | 'sell', t: TokenInfo, usd: number, issues
     usd,
     feesUsd: 0,
     gasUsd: 0,
+    gasTopUp: null,
     effectivePrice: null,
     premium: null,
     durationSec: 0,
