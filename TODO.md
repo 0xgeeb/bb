@@ -20,7 +20,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - Each transaction is classified from the wallet's net token flows:
   - stablecoin out + stock in → **buy**, exact USD
   - stock out + stablecoin in → **sell**, exact USD
-  - paid or received in ETH through an app → **buy/sell**, USD estimated as shares × the Nasdaq/NYSE price at the time, shown with "≈"
+  - paid or received in ETH (or the chain's native coin) through an app → **buy/sell**, USD = the ETH amount × the ETH price at the time; when the ETH amount can't be read, shares × the Nasdaq/NYSE price, shown with "≈"
   - stock in, wallet didn't send the tx → **receive**; stock out sent straight to someone → **send**
 - A cursor per wallet and chain (`activity_cursors`) means each run only covers new blocks. Leftover query budget (40 per wallet, chain and run) extends history backwards until 14 days are covered or the node runs out of history.
 - Opening the activity tab starts the first scan of any wallet never scanned before.
@@ -36,7 +36,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
   - ~0.7 days, then only new activity: Ethereum (no free node serves older logs)
   - minutes: Monad; HyperEVM is often rate-limited
   - A paid `*_RPC_URL` per chain lifts these limits.
-- **ETH swaps get estimated USD values.** ETH a seller receives arrives as an internal transfer, which `Transfer` logs don't show.
+- **ETH sales older than a few minutes can fall back to an estimate.** ETH a seller receives arrives as an internal transfer; it's read from the wallet's balance change (needs recent state on the node) or the router's WETH unwrap.
 - **Some buys show as "received":** relayer or intent-based swaps and Coinbase-app mints, where the wallet didn't send the transaction itself.
 - **App names** come from a short list of known router contracts; others show as "in another app" (the NVDAc test buy went through an unrecognized contract).
 - **Share counts use today's multiplier**, not the one at trade time (difference well under 1%).
@@ -47,7 +47,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [ ] Widen beyond four stocks: an indexer (Alchemy `alchemy_getAssetTransfers`) or paid RPCs without the address-per-query limits.
 - [ ] Real history on Ethereum, Monad and HyperEVM: paid `*_RPC_URL`s.
 - [ ] Solana activity via Helius parsed transactions.
-- [ ] Exact USD for ETH-paid trades (read the ETH leg from traces or the WETH unwrap) instead of the reference-price estimate.
+- [x] Exact USD for ETH-paid trades: the ETH leg (value sent, WETH moved, balance change or WETH unwrap) × ETH price at the time. Your Base buy now shows $8.44 for 0.005 ETH instead of "≈".
 - [x] Recognize more swap apps (`VENUES` in `lib/activity/classify.ts`): added Uniswap SwapRouter02/V2, older 1inch and ParaSwap routers, Odos v3, OpenOcean, Bebop, Velodrome, PancakeSwap V2. Add more as unrecognized routers show up.
 - [x] Show the venue (app/router) and the wallet on each activity entry. Also added the Base Universal Router your Uniswap buy went through; routers added later now apply to rows already saved.
 

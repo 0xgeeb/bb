@@ -123,8 +123,8 @@ The activity page lists trades made in bb plus stock-token activity found on-cha
 |---|---|---|---|
 | in | out | – | **buy**, exact USD |
 | out | in | – | **sell**, exact USD |
-| in | – | yes, through an app | **buy**, USD estimated |
-| out | – | yes, through an app | **sell**, USD estimated |
+| in | – | yes, through an app | **buy**, USD from the native coin paid, else estimated |
+| out | – | yes, through an app | **sell**, USD from the native coin received, else estimated |
 | in | – | no | **receive** |
 | out | – | called the token directly | **send** |
 
@@ -149,7 +149,7 @@ Entries go in `wallet_activity`, one per (wallet, chain, tx, token). A transacti
   | HyperEVM | rpc.hyperliquid.xyz | 1,000 | **often rate-limited**; retried every run |
 
   Each run spends at most 40 log queries per wallet and chain: first on catching up to the newest block, then on extending history backwards until 14 days are covered or the node stops serving older blocks. Setting a paid `*_RPC_URL` (Alchemy etc.) for a chain lifts these limits; Ethereum, Monad and HyperEVM need it for real history.
-- **USD values are sometimes estimates.** When a swap has a stablecoin leg (USDC/USDT/USDG), the amount is exact. When it was paid or received in ETH or another token, the value shown is shares × the Nasdaq/NYSE price at that time (from `reference_price_history`, else the latest price), marked "≈" on the page. ETH a seller receives arrives as an internal transfer, which `Transfer` logs don't show.
+- **USD values are sometimes estimates.** When a swap has a stablecoin leg (USDC/USDT/USDG), the amount is exact. When it was paid or received in the chain's native coin (ETH, BNB…), the amount of the coin is read from the transaction (value sent, wrapped-coin transfers, the wallet's balance change, or the router's WETH unwrap) and valued at the coin's price at that time (Yahoo 5-minute closes, `lib/prices/native.ts`). Otherwise (paid in another token, or the node has pruned the state needed) the value is shares × the Nasdaq/NYSE price at that time, marked "≈" on the page. The worker re-prices old estimated rows once per start (`repriceActivity`).
 - **Classification is heuristic.** Buys through relayers or intent systems (the wallet didn't send the transaction) and Coinbase-app mints show as "received". Swaps of one stock for another get no USD value. Transfers between your own wallets show as a send and a receive.
 - **App names** come from a short list of known router addresses (`VENUES` in `classify.ts`); anything else shows as "in another app".
 - **Share counts use today's multiplier** for multiplier tokens (Robinhood, bStocks, Coinbase, xStocks on Solana), not the multiplier at the time of the trade; the difference is the dividends reinvested since (well under 1%).

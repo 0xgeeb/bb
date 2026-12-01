@@ -28,17 +28,24 @@ export interface Classified {
   raw: bigint;
   /** Exact USD from a stablecoin leg, when there is one. */
   usd: number | null;
+  /**
+   * Buys and sells without a stablecoin leg: the native coin (ETH, BNB…) paid or received, in wei, when the
+   * transaction shows it (value sent, or the wrapped coin moving to or from the wallet). Null when it doesn't.
+   */
+  native: bigint | null;
 }
 
 /**
  * @param wallet       wallet address
  * @param stocks       tracked stock token addresses on this chain (lowercase)
  * @param stables      stablecoin address (lowercase) → decimals, all treated as $1
+ * @param wrapped      the chain's wrapped native coin (lowercase), e.g. WETH, counted together with native value sent
  */
-export function classifyTx(wallet: string, tx: TxInfo, logs: TransferLog[], stocks: Set<string>, stables: Map<string, number>): Classified[] {
+export function classifyTx(wallet: string, tx: TxInfo, logs: TransferLog[], stocks: Set<string>, stables: Map<string, number>, wrapped: string | null = null): Classified[] {
   const me = wallet.toLowerCase();
   const stockNet = new Map<string, bigint>();
   let stableUsd = 0;
+  let nativeNet = 0n;
 
   for (const l of logs) {
     const token = l.token.toLowerCase();
@@ -48,26 +55,31 @@ export function classifyTx(wallet: string, tx: TxInfo, logs: TransferLog[], stoc
     const signed = to === me ? l.value : -l.value;
     if (stocks.has(token)) stockNet.set(token, (stockNet.get(token) ?? 0n) + signed);
     else if (stables.has(token)) stableUsd += Number(signed) / 10 ** stables.get(token)!;
+    else if (token === wrapped) nativeNet += signed;
   }
 
   const moved = [...stockNet].filter(([, net]) => net !== 0n);
   // A stablecoin leg can only be attributed when exactly one stock moved.
   const attributable = moved.length === 1;
   const initiated = tx.from.toLowerCase() === me;
+  if (initiated) nativeNet -= tx.value;
+  const paid = attributable && nativeNet < 0n ? -nativeNet : null;
+  const received = attributable && nativeNet > 0n ? nativeNet : null;
   const calledToken = (token: string) => (tx.to ?? '').toLowerCase() === token;
 
   return moved.map(([token, net]) => {
     const raw = net > 0n ? net : -net;
     if (net > 0n) {
-      if (attributable && stableUsd < -0.000001) return { token, kind: 'buy', raw, usd: -stableUsd };
+      if (attributable && stableUsd < -0.000001) return { token, kind: 'buy', raw, usd: -stableUsd, native: null };
       // Paid with the native coin, or swapped through an app without a stablecoin leg (e.g. via WETH).
-      if (initiated && !calledToken(token)) return { token, kind: 'buy', raw, usd: null };
-      return { token, kind: 'receive', raw, usd: null };
+      if (initiated && !calledToken(token)) return { token, kind: 'buy', raw, usd: null, native: paid };
+      return { token, kind: 'receive', raw, usd: null, native: null };
     }
-    if (attributable && stableUsd > 0.000001) return { token, kind: 'sell', raw, usd: stableUsd };
-    // Sold through an app for something other than a stablecoin (proceeds in ETH aren't visible in token logs).
-    if (initiated && !calledToken(token)) return { token, kind: 'sell', raw, usd: null };
-    return { token, kind: 'send', raw, usd: null };
+    if (attributable && stableUsd > 0.000001) return { token, kind: 'sell', raw, usd: stableUsd, native: null };
+    // Sold through an app for something other than a stablecoin. Proceeds paid out in the native coin arrive as an
+    // internal transfer, which token logs don't show (`native` is null then; the scan reads it another way).
+    if (initiated && !calledToken(token)) return { token, kind: 'sell', raw, usd: null, native: received };
+    return { token, kind: 'send', raw, usd: null, native: null };
   });
 }
 

@@ -31,15 +31,17 @@ export interface LifiToken {
 
 const STABLE_KEYS = ['USDC', 'USDT', 'USDG'] as const;
 
-let tokenCache: { at: number; stables: Map<ChainKey, LifiToken[]>; natives: Map<ChainKey, LifiToken> } | null = null;
+type TokenLists = { at: number; stables: Map<ChainKey, LifiToken[]>; natives: Map<ChainKey, LifiToken>; wrapped: Map<ChainKey, LifiToken> };
+let tokenCache: TokenLists | null = null;
 
-/** Stablecoins (USDC/USDT/USDG) and native gas tokens per chain, from LI.FI's token list (cached 6h). */
-export async function lifiTokens(): Promise<{ stables: Map<ChainKey, LifiToken[]>; natives: Map<ChainKey, LifiToken> }> {
+/** Stablecoins (USDC/USDT/USDG), native gas tokens and their wrapped versions (WETH, WBNB…) per chain, from LI.FI's token list (cached 6h). */
+export async function lifiTokens(): Promise<TokenLists> {
   if (tokenCache && Date.now() - tokenCache.at < 6 * 3600_000) return tokenCache;
   const chains = Object.values(CHAINS).map((c) => lifiChainId(c.key));
   const res = await fetchJson<{ tokens: Record<string, LifiToken[]> }>(`${API}/tokens?chains=${chains.join(',')}`, { timeoutMs: 30_000 });
   const stables = new Map<ChainKey, LifiToken[]>();
   const natives = new Map<ChainKey, LifiToken>();
+  const wrapped = new Map<ChainKey, LifiToken>();
   for (const [id, list] of Object.entries(res.tokens)) {
     const chain = chainFromLifiId(Number(id));
     if (!chain) continue;
@@ -58,8 +60,11 @@ export async function lifiTokens(): Promise<{ stables: Map<ChainKey, LifiToken[]
     // USDC first, then USDG, then USDT.
     s.sort((a, b) => ['USDC', 'USDG', 'USDT'].indexOf(a.coinKey!) - ['USDC', 'USDG', 'USDT'].indexOf(b.coinKey!));
     stables.set(chain, s);
+    const n = natives.get(chain);
+    const w = n && list.find((t) => t.symbol === `W${n.symbol}`);
+    if (w) wrapped.set(chain, w);
   }
-  tokenCache = { at: Date.now(), stables, natives };
+  tokenCache = { at: Date.now(), stables, natives, wrapped };
   return tokenCache;
 }
 

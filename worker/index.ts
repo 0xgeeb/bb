@@ -4,7 +4,7 @@
  *  - full price tick every 30m, hot price tick every 30s
  *  - rescan wallet balances older than 5m, so portfolios load from fresh data
  *  - check price alerts after every price tick; snapshot portfolio values every 15m
- *  - scan wallets for stock-token activity made outside bb every 2m (incremental per chain)
+ *  - scan wallets for stock-token activity made outside bb every 2m (incremental per chain); re-price old estimated rows at start
  */
 import '@/lib/server/network';
 import { Redis } from 'ioredis';
@@ -14,7 +14,7 @@ import { collectRegistry, lastRuns, persistRegistry, recordRun } from '@/lib/reg
 import { PriceService } from '@/lib/prices';
 import { scanStaleWallets, snapshotAll } from '@/lib/portfolio';
 import { checkAlerts } from '@/lib/alerts';
-import { scanActivity } from '@/lib/activity';
+import { repriceActivity, scanActivity } from '@/lib/activity';
 
 const REGISTRY_EVERY_MS = 6 * 60 * 60_000;
 const FULL_PRICE_EVERY_MS = 30 * 60_000;
@@ -84,6 +84,9 @@ every('activity', ACTIVITY_EVERY_MS, async () => {
   const r = await scanActivity(db);
   return { wallets: r.wallets, found: r.found, errors: r.errors.length, ...(r.errors.length ? { firstError: `${r.errors[0]!.chain}: ${r.errors[0]!.error}` } : {}) };
 });
+
+// Buys and sells saved before native-coin legs were read still carry the Nasdaq/NYSE estimate: re-price them once per start.
+repriceActivity(db).then((r) => log('activity:reprice', r)).catch((e) => log('activity:reprice', `failed: ${e instanceof Error ? e.message : e}`));
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
   process.on(sig, async () => {

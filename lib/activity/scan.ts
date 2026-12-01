@@ -1,10 +1,11 @@
 import { and, desc, eq, gte, inArray, lte } from 'drizzle-orm';
 import { createPublicClient, getAddress, http, pad, type Hex, type PublicClient } from 'viem';
 import { chunk, CHAINS, rawToShares, throttled, type ChainKey } from '@/lib/core';
-import { activityCursors, referencePriceHistory, referencePrices, tokenQuotes, walletActivity, wallets, type Db } from '@/lib/db';
+import { activityCursors, referencePriceHistory, referencePrices, tokenQuotes, tokens as tokensTable, walletActivity, wallets, type Db } from '@/lib/db';
 import { evmClient, listActiveTokens, type ActiveToken } from '@/lib/registry';
 import { lifiTokens } from '@/lib/trade/lifi';
-import { classifyTx, VENUES, type TransferLog } from './classify';
+import { nativeUsdAt } from '@/lib/prices/native';
+import { classifyTx, VENUES, type Classified, type TransferLog } from './classify';
 
 /**
  * Stocks whose activity is tracked (every issuer's version on every EVM chain).
@@ -52,6 +53,8 @@ const ADDRESSES_PER_QUERY = 10;
 const MAX_QUERIES_PER_RUN = 40;
 
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef' as const;
+/** WETH9-style `Withdrawal(address indexed src, uint wad)`: a router unwrapping sale proceeds to pay them out in the native coin. */
+const WITHDRAWAL = '0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65' as const;
 
 interface RawLog {
   address: string;
@@ -203,7 +206,10 @@ async function scanChain(db: Db, chain: ChainKey, address: string, walletIds: nu
 }
 
 async function saveActivity(db: Db, client: PublicClient, chain: ChainKey, address: string, walletIds: number[], logs: RawLog[], tokenByAddr: Map<string, ActiveToken>): Promise<number> {
-  const stables = new Map((((await lifiTokens()).stables.get(chain)) ?? []).map((s) => [s.address.toLowerCase(), s.decimals]));
+  const lists = await lifiTokens();
+  const stables = new Map((lists.stables.get(chain) ?? []).map((s) => [s.address.toLowerCase(), s.decimals]));
+  const wrapped = lists.wrapped.get(chain)?.address.toLowerCase() ?? null;
+  const nativeDecimals = lists.natives.get(chain)?.decimals ?? 18;
   const stocks = new Set(tokenByAddr.keys());
   const multipliers = await currentMultipliers(db, [...new Set(logs.map((l) => tokenByAddr.get(l.address.toLowerCase())!.id))]);
   const hashes = [...new Set(logs.map((l) => l.transactionHash))];
@@ -219,16 +225,18 @@ async function saveActivity(db: Db, client: PublicClient, chain: ChainKey, addre
       const ts = blockTimes.get(blockKey)!;
 
       // Every Transfer in the transaction (not only the stock ones), so the stablecoin leg of a swap is visible.
-      const transfers: TransferLog[] = receipt.logs
-        .filter((l) => l.topics[0] === TRANSFER && l.topics.length === 3)
-        .map((l) => ({ token: l.address, from: topicAddress(l.topics[1]!), to: topicAddress(l.topics[2]!), value: l.data === '0x' ? 0n : BigInt(l.data) }));
+      const transfers = transferLogs(receipt);
 
-      const entries = classifyTx(address, { hash, from: tx.from, to: tx.to ?? null, value: tx.value }, transfers, stocks, stables);
+      const entries = classifyTx(address, { hash, from: tx.from, to: tx.to ?? null, value: tx.value }, transfers, stocks, stables, wrapped);
       for (const c of entries) {
         const t = tokenByAddr.get(c.token)!;
         const shares = rawToShares(c.raw, t.decimals, t.shareModel, multipliers.get(t.id));
         let usd = c.usd;
         let usdSource: string | null = usd != null ? 'stablecoin' : null;
+        if (usd == null && (c.kind === 'buy' || c.kind === 'sell')) {
+          usd = await nativeLegUsd(client, chain, address, receipt, c, entries.length, wrapped, nativeDecimals, ts);
+          if (usd != null) usdSource = 'native';
+        }
         if (usd == null && (c.kind === 'buy' || c.kind === 'sell')) {
           const px = await referencePriceAt(db, t.underlying, ts);
           if (px != null) {
@@ -260,6 +268,93 @@ async function saveActivity(db: Db, client: PublicClient, chain: ChainKey, addre
     { concurrency: 4 },
   );
   return saved;
+}
+
+type Receipt = Awaited<ReturnType<PublicClient['getTransactionReceipt']>>;
+
+/** USD of a buy or sell paid or received in the native coin: the amount at the coin's price at the time. */
+async function nativeLegUsd(
+  client: PublicClient,
+  chain: ChainKey,
+  address: string,
+  receipt: Receipt,
+  c: Classified,
+  entries: number,
+  wrapped: string | null,
+  decimals: number,
+  ts: Date,
+): Promise<number | null> {
+  const native = c.native ?? (c.kind === 'sell' && entries === 1 ? await nativeProceeds(client, address, receipt, wrapped) : null);
+  const px = native != null ? await nativeUsdAt(chain, ts) : null;
+  return native != null && px != null ? (Number(native) / 10 ** decimals) * px : null;
+}
+
+/**
+ * Re-prices saved buys and sells still valued at the Nasdaq/NYSE estimate from their native-coin leg
+ * (rows saved before native legs were read). Rows that can't be priced keep the estimate.
+ */
+export async function repriceActivity(db: Db): Promise<{ checked: number; repriced: number }> {
+  const rows = await db
+    .select({ a: walletActivity, address: wallets.address })
+    .from(walletActivity)
+    .innerJoin(wallets, eq(wallets.id, walletActivity.walletId))
+    .where(eq(walletActivity.usdSource, 'reference'));
+  const lists = await lifiTokens();
+  let repriced = 0;
+  for (const { a, address } of rows) {
+    const chain = a.chain as ChainKey;
+    try {
+      const client = evmClient(chain);
+      const hash = a.txHash as Hex;
+      const [tx, receipt] = await Promise.all([client.getTransaction({ hash }), client.getTransactionReceipt({ hash })]);
+      const token = (await db.select({ address: tokensTable.address }).from(tokensTable).where(eq(tokensTable.id, a.tokenId)))[0]?.address.toLowerCase();
+      if (!token) continue;
+      const stables = new Map((lists.stables.get(chain) ?? []).map((s) => [s.address.toLowerCase(), s.decimals]));
+      const wrapped = lists.wrapped.get(chain)?.address.toLowerCase() ?? null;
+      const transfers = transferLogs(receipt);
+      const entries = classifyTx(address, { hash, from: tx.from, to: tx.to ?? null, value: tx.value }, transfers, new Set([token]), stables, wrapped);
+      const c = entries.find((e) => e.token === token && e.kind === a.kind);
+      if (!c) continue;
+      const usd = await nativeLegUsd(client, chain, address, receipt, c, entries.length, wrapped, lists.natives.get(chain)?.decimals ?? 18, a.ts);
+      if (usd == null) continue;
+      await db.update(walletActivity).set({ usd, usdSource: 'native' }).where(eq(walletActivity.id, a.id));
+      repriced++;
+    } catch {
+      // node unavailable: try again next start
+    }
+  }
+  return { checked: rows.length, repriced };
+}
+
+function transferLogs(receipt: Receipt): TransferLog[] {
+  return receipt.logs
+    .filter((l) => l.topics[0] === TRANSFER && l.topics.length === 3)
+    .map((l) => ({ token: l.address, from: topicAddress(l.topics[1]!), to: topicAddress(l.topics[2]!), value: l.data === '0x' ? 0n : BigInt(l.data) }));
+}
+
+/**
+ * Native coin a sale paid out to the wallet (wei). Exact from the wallet's balance change plus the fee it paid,
+ * when the node still has the state before and after the block; otherwise the wrapped coin the router unwrapped.
+ */
+async function nativeProceeds(client: PublicClient, address: string, receipt: Receipt, wrapped: string | null): Promise<bigint | null> {
+  try {
+    const a = getAddress(address);
+    const [before, after] = await Promise.all([
+      client.getBalance({ address: a, blockNumber: receipt.blockNumber - 1n }),
+      client.getBalance({ address: a, blockNumber: receipt.blockNumber }),
+    ]);
+    const l1Fee = (receipt as Receipt & { l1Fee?: bigint | null }).l1Fee ?? 0n;
+    const fee = receipt.from.toLowerCase() === address.toLowerCase() ? receipt.gasUsed * receipt.effectiveGasPrice + l1Fee : 0n;
+    const got = after - before + fee;
+    if (got > 0n) return got;
+  } catch {
+    // state for that block is pruned on this node
+  }
+  if (!wrapped) return null;
+  const unwrapped = receipt.logs
+    .filter((l) => l.address.toLowerCase() === wrapped && l.topics[0] === WITHDRAWAL && l.data !== '0x')
+    .reduce((sum, l) => sum + BigInt(l.data), 0n);
+  return unwrapped > 0n ? unwrapped : null;
 }
 
 /**
