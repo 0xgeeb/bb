@@ -1,7 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { CHAIN_KEYS, CHAINS, type ChainKey } from '@/lib/core';
 import { tokens, walletBalances, wallets, walletScans, type Db } from '@/lib/db';
-import { listActiveTokens, type ActiveToken } from '@/lib/registry';
+import { discoverSolanaMints, listActiveTokens, type ActiveToken } from '@/lib/registry';
 import { evmHoldings, solanaHoldings, type Holding } from './balances';
 
 export interface ScanWallet {
@@ -57,7 +57,17 @@ export async function scanWallets(db: Db, ws: ScanWallet[]): Promise<ScanReport>
   for (const address of new Set(solWallets.map((w) => w.address))) {
     const ids = solWallets.filter((w) => w.address === address).map((w) => w.id);
     jobs.push(
-      solanaHoldings(address, solTokens)
+      (async () => {
+        const unlisted: string[] = [];
+        const holdings = await solanaHoldings(address, solTokens, unlisted);
+        if (!unlisted.length) return holdings;
+        // Genuine stock tokens the registry doesn't list yet: add them and read the wallet again.
+        const added = await discoverSolanaMints(db, unlisted).catch((e) => (console.error('wallet token discovery failed', e), []));
+        if (!added.length) return holdings;
+        tokenCache = null;
+        for (const t of added) solTokens.set(t.address, t);
+        return solanaHoldings(address, solTokens);
+      })()
         .then((holdings) => ({ chain: 'solana' as const, walletIds: ids, holdings, error: null }))
         .catch((e) => ({ chain: 'solana' as const, walletIds: ids, holdings: null, error: errMsg(e) })),
     );

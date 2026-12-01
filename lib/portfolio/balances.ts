@@ -70,8 +70,9 @@ interface ParsedTokenAccount {
 /**
  * Registry-token balances of one Solana owner. The RPC's uiAmount already
  * applies the active Scaled-UI multiplier, so it is the share-equivalent.
+ * Non-zero Token-2022 mints the registry doesn't list are added to `unlisted` (stock tokens are Token-2022).
  */
-export async function solanaHoldings(owner: string, tokensByMint: Map<string, ActiveToken>): Promise<Holding[]> {
+export async function solanaHoldings(owner: string, tokensByMint: Map<string, ActiveToken>, unlisted?: string[]): Promise<Holding[]> {
   const out = new Map<number, Holding>();
   for (const programId of [TOKEN_2022, SPL_TOKEN]) {
     const res = await fetchJson<{ result?: { value: ParsedTokenAccount[] }; error?: { message: string } }>(rpcUrl('solana'), {
@@ -82,6 +83,7 @@ export async function solanaHoldings(owner: string, tokensByMint: Map<string, Ac
       const info = acc.account.data.parsed.info;
       const token = tokensByMint.get(info.mint);
       const raw = BigInt(info.tokenAmount.amount);
+      if (!token && raw > 0n && programId === TOKEN_2022) unlisted?.push(info.mint);
       if (!token || raw === 0n) continue;
       const prev = out.get(token.id);
       // An owner can have several accounts for one mint; sum them.
