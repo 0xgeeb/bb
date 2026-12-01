@@ -135,7 +135,7 @@ export function LineChart({
       </div>
       {geo && (
         <details className="text-xs text-muted">
-          <summary className="cursor-pointer select-none hover:text-ink">
+          <summary className="select-none hover:text-ink">
             {baseline != null && baselineLabel ? `Gray line: ${baselineLabel} at ${fmtUsd(baseline)}. ` : ''}Show as table
           </summary>
           <div className="mt-2 max-h-56 overflow-y-auto rounded-[3px] ring-1 ring-line">

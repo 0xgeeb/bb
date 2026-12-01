@@ -100,4 +100,5 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
   - Every connected (signed) wallet belongs to exactly one profile, and signing in with any of them on any device opens that profile.
   - The browser keeps a 1-year resume token in localStorage; when the session cookie is missing it signs back in automatically. The 30-day cookie is also renewed daily while you use the site. Only "Sign out" forgets the profile.
   - Linking a wallet that's already on another profile opens "This wallet is on two profiles": both profiles' wallets side by side, pick one, and the other's wallets, trades and alerts merge into it (`mergeProfiles`).
-- [ ] all clickable actions should use the cursor-pointer, non clickable actions don't
+- [x] all clickable actions should use the cursor-pointer, non clickable actions don't
+  - One global rule in `app/globals.css`: buttons, options, selects, summaries, checkboxes/radios and their labels get the pointer (links already do); disabled controls get the normal arrow. Checked in Chrome on the stock, wallets and portfolio pages.

@@ -176,11 +176,11 @@ export function TradePanel({ symbol, signedIn, sellable }: { symbol: string; sig
 
           {t.plan.routes.length > 1 && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted hover:text-ink">Compare {t.plan.routes.length} routes</summary>
+              <summary className="text-muted hover:text-ink">Compare {t.plan.routes.length} routes</summary>
               <ul className="mt-2 divide-y divide-line rounded-[3px] ring-1 ring-line">
                 {t.plan.routes.map((r, i) => (
                   <li key={r.id + i}>
-                    <label className={`flex cursor-pointer items-center gap-3 px-3 py-2.5 ${r.feasible ? '' : 'text-muted'}`}>
+                    <label className={`flex items-center gap-3 px-3 py-2.5 ${r.feasible ? '' : 'text-muted'}`}>
                       <input type="radio" name="route" checked={t.selected === i} onChange={() => t.setSelected(i)} disabled={busy} />
                       <span className="size-2 shrink-0 rounded-full" style={{ background: issuerColor(r.issuer) }} aria-hidden />
                       <span className="flex-1">

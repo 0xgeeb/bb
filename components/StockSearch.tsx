@@ -99,7 +99,7 @@ export function StockSearch() {
                 go(r.symbol);
               }}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center justify-between gap-4 px-3 py-2 text-sm ${i === active ? 'bg-paper' : ''}`}
+              className={`flex items-center justify-between gap-4 px-3 py-2 text-sm ${i === active ? 'bg-paper' : ''}`}
             >
               <span className="min-w-0">
                 <span className="font-semibold">{r.symbol}</span>

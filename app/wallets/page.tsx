@@ -110,7 +110,7 @@ function AdvancedToggle() {
   const [on, setOn] = useAdvanced();
   return (
     <section className="space-y-2 border-t border-line pt-8">
-      <label className="flex cursor-pointer items-start gap-3">
+      <label className="flex items-start gap-3">
         <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="mt-1 size-4 accent-cobalt" />
         <span>
           <span className="font-medium">Show contract details</span>

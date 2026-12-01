@@ -23,6 +23,28 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+/*
+ * Pointer cursor on everything clickable, and only there. Tailwind v4 leaves buttons with the default arrow;
+ * links already get the pointer. Disabled controls get the arrow back.
+ */
+@layer base {
+  button,
+  [role='button'],
+  [role='option'],
+  select,
+  summary,
+  input[type='checkbox'],
+  input[type='radio'],
+  label:has(> input[type='checkbox'], > input[type='radio']) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'],
+  label:has(> input:disabled) {
+    cursor: default;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--color-cobalt);
   outline-offset: 2px;
