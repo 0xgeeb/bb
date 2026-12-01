@@ -68,6 +68,11 @@ interface TokenInfo {
 
 /** Routes considered per buy: deepest wrappers × at most two funding sources each. */
 const MAX_WRAPPERS = 5;
+/**
+ * Stand-in addresses for quoting a chain the user has no wallet on yet, so the price shows before they connect one.
+ * Routes quoted with them are never executable (no transaction is returned).
+ */
+const PLACEHOLDER = { evm: '0x000000000000000000000000000000000000dEaD', solana: '11111111111111111111111111111112' } as const;
 /** Ranking penalty for leaving shares on a chain where the wallet has no gas to sell later. */
 const NO_EXIT_GAS_PENALTY = 0.002;
 
@@ -174,26 +179,30 @@ export async function planBuy(db: Db, profileId: string, rawSymbol: string, usd:
   const funds = await getFunds(ws);
   const { stables } = await lifiTokens();
 
-  type Job = { t: TokenInfo; source: StableBalance | { chain: ChainKey; owner: string; token: LifiToken; raw: bigint; usd: number }; toOwner: string; funded: boolean };
+  type Job = {
+    t: TokenInfo;
+    source: StableBalance | { chain: ChainKey; owner: string; token: LifiToken; raw: bigint; usd: number };
+    toOwner: string;
+    funded: boolean;
+    /** No connected wallet of the wrapper's kind: quoted to a placeholder address for the price only. */
+    needsWallet: boolean;
+  };
   const jobs: Job[] = [];
   const routes: Route[] = [];
 
   for (const t of wrappers) {
-    const toOwner = ws.find((w) => w.kind === kindOf(t.chain))?.address;
-    if (!toOwner) {
-      routes.push(infeasibleRoute('buy', t, usd, [`Connect a ${kindOf(t.chain) === 'solana' ? 'Solana' : 'EVM'} wallet to buy on ${CHAINS[t.chain].name}.`]));
-      continue;
-    }
+    const own = ws.find((w) => w.kind === kindOf(t.chain))?.address;
+    const needsWallet = !own;
+    const toOwner = own ?? PLACEHOLDER[kindOf(t.chain)];
     const enough = funds.stables.filter((s) => s.usd >= usd * 1.001);
     const same = enough.find((s) => s.chain === t.chain && kindOf(s.chain) === kindOf(t.chain));
     const biggest = enough.find((s) => s !== same);
-    if (same) jobs.push({ t, source: same, toOwner, funded: true });
-    if (biggest) jobs.push({ t, source: biggest, toOwner, funded: true });
+    if (same) jobs.push({ t, source: same, toOwner, funded: true, needsWallet });
+    if (biggest) jobs.push({ t, source: biggest, toOwner, funded: true, needsWallet });
     if (!same && !biggest) {
       // No wallet can fund it: quote from the wrapper's own chain to show the price anyway.
-      const owner = ws.find((w) => w.kind === kindOf(t.chain))!.address;
       const token = stables.get(t.chain)?.[0];
-      if (token) jobs.push({ t, source: { chain: t.chain, owner, token, raw: 0n, usd: 0 }, toOwner, funded: false });
+      if (token) jobs.push({ t, source: { chain: t.chain, owner: toOwner, token, raw: 0n, usd: 0 }, toOwner, funded: false, needsWallet });
     }
   }
 
@@ -209,17 +218,19 @@ export async function planBuy(db: Db, profileId: string, rawSymbol: string, usd:
         const extraFees = sumUsd(q.estimate.feeCosts, (c) => c.included === false);
         const effectivePrice = shares > 0 ? (usd + gasUsd + extraFees) / shares : null;
         const issues: string[] = [];
+        if (j.needsWallet) issues.push(`Connect a ${kindOf(j.t.chain) === 'solana' ? 'Solana' : 'EVM'} wallet to buy on ${CHAINS[j.t.chain].name}.`);
         if (!j.funded) issues.push(`Add at least $${usd.toLocaleString('en-US')} of ${j.source.token.symbol} to a connected wallet.`);
         const gas = gasCheck(q, j.source.chain, j.source.owner, funds);
         if (gas && j.funded) issues.push(gas);
         const warnings: string[] = [];
         const exitGas = funds.natives.find((n) => n.chain === j.t.chain && n.owner.toLowerCase() === j.toOwner.toLowerCase());
-        if (!exitGas || exitGas.raw === 0n) warnings.push(`You have no ${CHAINS[j.t.chain].nativeSymbol} on ${CHAINS[j.t.chain].name}, which you’ll need for fees when you sell.`);
+        if (!j.needsWallet && (!exitGas || exitGas.raw === 0n)) warnings.push(`You have no ${CHAINS[j.t.chain].nativeSymbol} on ${CHAINS[j.t.chain].name}, which you’ll need for fees when you sell.`);
+        const shown = (owner: string) => (owner === PLACEHOLDER.evm || owner === PLACEHOLDER.solana ? '' : owner);
         return {
           id: q.id,
           ...baseRoute('buy', j.t),
-          from: { chain: j.source.chain, symbol: j.source.token.symbol, token: j.source.token.address, owner: j.source.owner, amount: fromAmount.toString(), decimals: j.source.token.decimals },
-          to: { chain: j.t.chain, symbol: j.t.symbol, token: j.t.address, owner: j.toOwner, amount: q.estimate.toAmount, amountMin: q.estimate.toAmountMin, decimals: j.t.decimals },
+          from: { chain: j.source.chain, symbol: j.source.token.symbol, token: j.source.token.address, owner: shown(j.source.owner), amount: fromAmount.toString(), decimals: j.source.token.decimals },
+          to: { chain: j.t.chain, symbol: j.t.symbol, token: j.t.address, owner: shown(j.toOwner), amount: q.estimate.toAmount, amountMin: q.estimate.toAmountMin, decimals: j.t.decimals },
           shares,
           usd,
           feesUsd,
@@ -231,10 +242,10 @@ export async function planBuy(db: Db, profileId: string, rawSymbol: string, usd:
           feasible: issues.length === 0,
           issues,
           warnings,
-          tx: txFromQuote(q, j.source.chain),
+          tx: j.needsWallet ? null : txFromQuote(q, j.source.chain),
         };
       } catch (e) {
-        return infeasibleRoute('buy', j.t, usd, [quoteError(e)], j.source);
+        return infeasibleRoute('buy', j.t, usd, [quoteError(e)], j.needsWallet ? undefined : j.source);
       }
     },
     { concurrency: 5 },

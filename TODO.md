@@ -82,7 +82,7 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 - [x] **Coinbase Tokenized Stocks (Base)** added from Coinbase's official list (`api.coinbase.com/v1/tokenized-stocks`), share ratio via on-chain `uiMultiplier()`.
 - [ ] **Dinari dShares** aren't included: no public token list, and their API needs an enterprise key.
 - [ ] **Ondo on EVM chains** has no on-chain multiplier, so tokens are counted 1:1 with shares, which can show a small false premium. Find Ondo's ratio source (their oracle or API).
-- [ ] **Solana routes need a connected Solana wallet before they show a price.** Quote with a placeholder address so users can compare prices before connecting one.
+- [x] **Solana routes need a connected Solana wallet before they show a price.** Routes to a chain with no connected wallet of its kind (Solana or EVM) are now quoted to a placeholder address: the price shows, the route asks to connect a wallet, and no transaction is returned.
 - [ ] **Gas refuel:** when a buy lands on a chain where the wallet has no gas, add a small native-token top-up to the route instead of only warning.
 - [ ] **Unknown tokens in wallets:** scans only check registry tokens. Fingerprint-check unfamiliar tokens found in a wallet and add the genuine ones.
 - [x] **Activity from outside bb**: first version done, see "Activity system" above.
