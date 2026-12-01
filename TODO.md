@@ -77,7 +77,8 @@ The activity tab lists trades made in bb plus stock-token activity found on-chai
 
 - [x] **Pages wait for data before showing anything.** Every page now renders its layout immediately with skeletons where data is loading; the portfolio no longer blocks on a new wallet's first scan (chains are saved as they finish and fill in while polling); the home page picks portfolio vs. landing on the server from the session cookie.
   - [ ] Still client-fetched: sections load in the browser after the page appears. Server-rendering the data itself would remove the remaining round trip.
-  - [ ] Check production speed with `npm run build && npm start` (dev compiles each page on first visit).
+  - [x] Check production speed with `npm run build && npm start`. Measured 2026-12-01 against the local database: every page's HTML in ~10ms; APIs 3–30ms warm (`/api/stocks/[symbol]/chart` 0.44s and `/api/activity` 0.3s on their first call, while they fetch). The real cost is the browser: ~774KB of gzipped JavaScript (2.6MB raw) on first load, almost all of it the wallet stack (Reown AppKit, wagmi, Solana web3).
+  - [ ] Load the wallet stack (AppKit, wagmi, Solana) only when it's needed, e.g. after the page is interactive or on "Connect wallet", to cut the first-load JavaScript.
 
 - [x] **Coinbase Tokenized Stocks (Base)** added from Coinbase's official list (`api.coinbase.com/v1/tokenized-stocks`), share ratio via on-chain `uiMultiplier()`.
 - [ ] **Dinari dShares** aren't included: no public token list, and their API needs an enterprise key.
