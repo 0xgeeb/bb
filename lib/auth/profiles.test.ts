@@ -75,6 +75,57 @@ describe.skipIf(!url)('profiles (db)', () => {
     await removeWallet(db, profileId, p!.wallets[2]!.id);
   });
 
+  describe('a wallet joins a profile only by signing', () => {
+    it('watching an address never verifies it or lets it sign in', async () => {
+      const stranger = privateKeyToAccount(generatePrivateKey());
+      const w = await addWatchWallet(db, profileId, 'evm', stranger.address, 'not mine');
+      expect(w.verified).toBe(false);
+      // Watching it again (e.g. relabeling) leaves it unverified.
+      expect((await addWatchWallet(db, profileId, 'evm', stranger.address, 'still not mine')).verified).toBe(false);
+      // Its real owner signing in gets a new profile of their own, not ours; our row stays watch-only.
+      const c = await createChallenge(db, { kind: 'evm', address: stranger.address, ...ctx });
+      const theirs = (await verifyAndSignIn(db, c.nonce, await stranger.signMessage({ message: c.message }), null)).profileId;
+      expect(theirs).not.toBe(profileId);
+      const mine = (await getProfile(db, profileId))!.wallets.find((x) => x.address === stranger.address)!;
+      expect(mine.verified).toBe(false);
+      await removeWallet(db, profileId, mine.id);
+    });
+
+    it('watching an address already signed for keeps it verified', async () => {
+      const w = await addWatchWallet(db, profileId, 'evm', evm.address, 'main');
+      expect(w.verified).toBe(true);
+    });
+
+    it('a wallet signed by someone else cannot be claimed', async () => {
+      const c = await createChallenge(db, { kind: 'evm', address: evm.address, ...ctx });
+      const impostor = privateKeyToAccount(generatePrivateKey());
+      await expect(verifyAndSignIn(db, c.nonce, await impostor.signMessage({ message: c.message }), null)).rejects.toMatchObject({ code: 'invalid_signature' });
+    });
+
+    it('signing for a wallet on another profile links nothing until the user picks a profile', async () => {
+      const other = nacl.sign.keyPair();
+      const o = await signSol(other);
+      const otherId = (await verifyAndSignIn(db, o.nonce, o.sig, null)).profileId;
+      const o2 = await signSol(other);
+      expect(await verifyAndSignIn(db, o2.nonce, o2.sig, profileId)).toEqual({ profileId, conflictWith: otherId });
+      const mine = (await getProfile(db, profileId))!.wallets;
+      expect(mine.some((w) => w.address === bs58.encode(other.publicKey))).toBe(false);
+    });
+
+    it('merging keeps watched addresses watch-only', async () => {
+      const other = nacl.sign.keyPair();
+      const o = await signSol(other);
+      const otherId = (await verifyAndSignIn(db, o.nonce, o.sig, null)).profileId;
+      const watched = privateKeyToAccount(generatePrivateKey()).address;
+      await addWatchWallet(db, otherId, 'evm', watched, null);
+      await mergeProfiles(db, profileId, otherId);
+      const ws = (await getProfile(db, profileId))!.wallets;
+      expect(ws.find((w) => w.address === watched)!.verified).toBe(false);
+      expect(ws.find((w) => w.address === bs58.encode(other.publicKey))!.verified).toBe(true);
+      for (const w of ws.filter((x) => x.address === watched || x.address === bs58.encode(other.publicKey))) await removeWallet(db, profileId, w.id);
+    });
+  });
+
   it('adds watch-only wallets and protects the last verified wallet', async () => {
     const w = await addWatchWallet(db, profileId, 'evm', '0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec', 'cold');
     expect(w.verified).toBe(false);
