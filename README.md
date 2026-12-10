@@ -92,6 +92,7 @@ A verified address belongs to exactly one profile. The session is an httpOnly HS
 - `/activity`: trade history with live status, and price alerts.
 - `/how-it-works`: how tokens are verified and counted.
 - `/issuers` and `/issuers/[issuer]`: every issuer side by side with the same standardized facts (`profile` + `badge` in `lib/core/issuers.ts`), live registry counts and DEX liquidity/venues (`token_pools`, refreshed daily by the worker from DexScreener), and a searchable list of every ticker with its addresses. `npm run tstocks:info` writes the same data to `tstocks_info/` (`issuers.txt` with your notes kept across runs, plus `<issuer>-tickers.txt`).
+- `/leaderboard`: profiles ranked by the value of tokenized stocks in their signed wallets (`lib/portfolio/leaderboard.ts`, from stored balances, cached a minute). Watched addresses never count. Shows the top 100 plus your own rank.
 - Header search (`/` to focus) over ticker and company name.
 
 Issuer colors are fixed per issuer (`lib/display.ts`) and validated for colorblind safety and contrast.

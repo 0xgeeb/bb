@@ -19,6 +19,7 @@ export function Header() {
     { href: '/', label: 'Portfolio' },
     { href: '/activity', label: 'Activity' },
     { href: '/wallets', label: 'Wallets' },
+    { href: '/leaderboard', label: 'Leaderboard' },
     { href: '/issuers', label: 'Issuers' },
   ];
 
